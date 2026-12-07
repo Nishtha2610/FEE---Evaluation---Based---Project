@@ -3576,3 +3576,678 @@ html, body {
   transform: translateY(-2px) !important;
   box-shadow: 0 8px 24px rgba(245, 158, 11, 0.55) !important;
 }
+
+
+/* ==========================================
+   PHASE 3: LOGO, SEARCH CLEAR, TRAI/OTP, KDS CLOCK & TIMERS, PAYMENT, HISTORY
+========================================== */
+
+/* Brand Logo Image */
+.brand-logo-img-wrap {
+  padding: 0 !important;
+  overflow: hidden;
+  border: 2px solid rgba(245, 158, 11, 0.75);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+
+.brand-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  display: block;
+}
+
+.auth-modal-logo-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f59e0b;
+}
+
+/* Search Bar Clear (X) Button */
+.search-bar {
+  position: relative;
+}
+
+.search-bar input {
+  padding-right: 2.4rem !important;
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.search-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+}
+
+/* TRAI Phone + Country Code + OTP Styles */
+.phone-input-group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.country-code-select {
+  width: 112px;
+  flex-shrink: 0;
+  padding: 0.65rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.phone-input-group input {
+  flex: 1;
+}
+
+.trai-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.trai-badge.valid {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.trai-badge.invalid {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.otp-live-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--text-primary);
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+}
+
+.otp-code-pill {
+  display: inline-block;
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 2px 9px;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+.otp-input-box {
+  letter-spacing: 0.3em;
+  font-weight: 800;
+  font-size: 1.05rem !important;
+  text-align: center;
+}
+
+.resend-otp-btn {
+  background: none;
+  border: none;
+  color: #f59e0b;
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.resend-otp-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sync-device-btn {
+  margin-top: 0.6rem;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sync-device-btn:hover {
+  background: rgba(245, 158, 11, 0.18);
+}
+
+/* KDS Real-Time Clock, Timestamps, Prep Timers & PDF Invoice */
+.kds-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+.kds-live-clock-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(234, 88, 12, 0.12));
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  padding: 0.7rem 1.15rem;
+  border-radius: 14px;
+}
+
+.kds-clock-icon {
+  color: #f59e0b;
+  font-size: 1.45rem;
+}
+
+.kds-clock-time {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.kds-clock-date {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 0.06em;
+}
+
+.ticket-guest-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.kds-timestamp-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  background: rgba(15, 23, 42, 0.35);
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  margin-bottom: 0.65rem;
+}
+
+[data-theme="light"] .kds-timestamp-strip {
+  background: rgba(241, 245, 249, 0.9);
+}
+
+.kds-elapsed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.ticket-item-block {
+  margin-bottom: 0.55rem;
+}
+
+.dish-timer-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+  white-space: nowrap;
+}
+
+.dish-timer-badge.ready {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+.dish-prep-progress-track {
+  width: 100%;
+  height: 5px;
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.dish-prep-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ea580c);
+  transition: width 0.6s linear;
+}
+
+.dish-prep-progress-fill.ready {
+  background: #22c55e;
+}
+
+.ticket-actions-row {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.ticket-actions-row .complete-ticket-btn {
+  flex: 1.3;
+  margin-top: 0;
+}
+
+.kds-invoice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kds-invoice-btn:hover {
+  background: rgba(245, 158, 11, 0.26);
+}
+
+.kds-invoice-btn.full-width {
+  width: 100%;
+}
+
+.kds-delivered-section {
+  margin-top: 2.2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.kds-delivered-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  color: #4ade80;
+}
+
+.delivered-ticket-card {
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.delivered-status-pill {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.kds-prep-summary {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+/* Payment Modal (3 Modes: UPI QR / Card / Cash) */
+.payment-modal-card {
+  position: relative;
+  width: min(500px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 20px;
+  padding: 1.6rem;
+  color: var(--text-primary);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.payment-modal-header {
+  text-align: center;
+  margin-bottom: 1.15rem;
+}
+
+.payment-amount-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 12px;
+  padding: 0.55rem 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.payment-amount-pill span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.payment-amount-pill strong {
+  font-size: 1.55rem;
+  color: #fbbf24;
+}
+
+.payment-amount-pill small {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.payment-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.payment-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.78rem;
+  cursor: pointer;
+  min-height: 44px;
+  transition: all 0.2s ease;
+}
+
+.payment-tab-btn.active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.upi-qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1rem;
+}
+
+[data-theme="light"] .upi-qr-panel {
+  background: #f8fafc;
+}
+
+.dummy-qr-box {
+  padding: 0.5rem;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.upi-id-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  font-size: 0.82rem;
+  margin-bottom: 0.45rem;
+}
+
+.upi-details p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.65rem;
+}
+
+.card-payment-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cash-payment-panel {
+  text-align: center;
+  padding: 1.3rem 1rem;
+  border-radius: 14px;
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  margin-bottom: 1rem;
+}
+
+.cash-icon {
+  color: #4ade80;
+  margin-bottom: 0.5rem;
+}
+
+.cash-payment-panel h4 {
+  margin-bottom: 0.4rem;
+}
+
+.cash-payment-panel p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.payment-confirm-btn {
+  width: 100%;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+}
+
+.payment-security-note {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/* Order History View */
+.order-history-container {
+  width: 100%;
+  padding: 0.5rem 0 2rem;
+}
+
+.history-filters-bar {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.history-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  color: var(--text-secondary);
+}
+
+.history-search-box input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.15rem;
+}
+
+.history-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.history-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.history-order-id {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #f59e0b;
+  letter-spacing: 0.05em;
+}
+
+.history-payment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.history-timestamps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  background: rgba(15, 23, 42, 0.28);
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+}
+
+[data-theme="light"] .history-timestamps {
+  background: #f1f5f9;
+}
+
+.history-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-top: 1px dashed var(--border-color);
+  border-bottom: 1px dashed var(--border-color);
+  padding: 0.6rem 0;
+}
+
+.history-item-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.history-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.history-total-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-total-block span {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.history-total-block strong {
+  font-size: 1.15rem;
+  color: #fbbf24;
+}
+
+/* Responsive Phase 3 Adjustments */
+@media (max-width: 768px) {
+  .kds-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kds-live-clock-card {
+    justify-content: center;
+  }
+
+  .ticket-actions-row {
+    flex-direction: column;
+  }
+
+  .payment-mode-tabs {
+    grid-template-columns: 1fr;
+  }
+
+  .history-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .history-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .phone-input-group {
+    flex-direction: row;
+  }
+
+  .country-code-select {
+    width: 96px;
+  }
+}

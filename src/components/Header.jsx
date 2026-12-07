@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { FaCrown, FaUtensils, FaConciergeBell, FaThLarge, FaUserCheck, FaUserCircle } from 'react-icons/fa';
+import { FaCrown, FaUtensils, FaConciergeBell, FaThLarge, FaUserCheck, FaUserCircle, FaHistory } from 'react-icons/fa';
 import { FiActivity, FiLayers, FiUsers } from 'react-icons/fi';
 import ThemeToggle from './ThemeToggle';
 
@@ -42,8 +42,8 @@ export default function Header({
           title="Click Crown to open Guest Sign Up / Login Access Window"
           style={{ cursor: 'pointer' }}
         >
-          <div className="brand-logo" title="Click Crown to Register or Log In">
-            <FaCrown size={24} className="logo-icon crown-pulse" />
+          <div className="brand-logo brand-logo-img-wrap" title="Click Logo to Register or Log In">
+            <img src="/images/queens_logo.jpg" alt="Queen's Kitchen Logo" className="brand-logo-img" />
           </div>
           <div>
             <h1 className="app-title queens-title">Queen's Kitchen</h1>
@@ -123,6 +123,15 @@ export default function Header({
         >
           <FiActivity size={15} />
           <span>Re-Render Audit</span>
+        </NavLink>
+
+        <NavLink 
+          to="/history" 
+          className={({ isActive }) => `tab-btn ${isActive ? 'active' : ''}`}
+          style={{ textDecoration: 'none' }}
+        >
+          <FaHistory size={14} />
+          <span>Order History</span>
         </NavLink>
       </nav>
 

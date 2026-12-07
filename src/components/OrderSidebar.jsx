@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { FaShoppingBag, FaTrashAlt, FaUsers, FaPaperPlane, FaCheckCircle, FaUtensils, FaReceipt, FaStar, FaConciergeBell } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
+import { FaShoppingBag, FaTrashAlt, FaUsers, FaPaperPlane, FaCheckCircle, FaUtensils, FaReceipt, FaStar, FaConciergeBell, FaCreditCard, FaFilePdf } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import DiningFeedbackModal from './DiningFeedbackModal';
+import PaymentModal from './PaymentModal';
+import { downloadOrderInvoicePdf } from '../utils/invoicePdf';
 
 /**
  * OrderSidebar Component
@@ -20,8 +23,10 @@ export default function OrderSidebar({
   tableStatus = 'Ordering',
   setTableStatus,
   onSendToKitchen,
+  onCompletePayment,
   activeGuest
 }) {
+  const navigate = useNavigate();
   const safeCart = Array.isArray(cartItems) ? cartItems : [];
   const safeServed = Array.isArray(servedItems) ? servedItems : [];
   const safeBilled = Array.isArray(billedHistory) ? billedHistory : [];
@@ -30,6 +35,7 @@ export default function OrderSidebar({
   const [orderNote, setOrderNote] = useState('');
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 
   // Reset split count to 1 when table changes
   useEffect(() => {
@@ -56,11 +62,13 @@ export default function OrderSidebar({
     setOrderNote('');
     setOrderSuccess(true);
     
-    // Aesthetic notification where necessary
-    toast.success(`Order sent to Kitchen for Table #${selectedTableInfo.id}!`, {
+    // Clickable notification that navigates straight to Kitchen Display System (KDS)
+    toast.success(`Order sent to Kitchen for Table #${selectedTableInfo.id}! Click to open KDS ➔`, {
       icon: '👨‍🍳',
       position: 'top-right',
-      autoClose: 3000
+      autoClose: 4000,
+      onClick: () => navigate('/Kitchen'),
+      style: { cursor: 'pointer' }
     });
 
     setTimeout(() => setOrderSuccess(false), 3000);
@@ -68,11 +76,51 @@ export default function OrderSidebar({
 
   const handleClearWithToast = () => {
     onClearTable();
-    toast.info(`Table #${selectedTableInfo.id} reset & cleared for next guest.`, {
+    toast.info(`Table #${selectedTableInfo.id} reset & cleared. Click to view Floor Plan ➔`, {
       icon: '🧹',
       position: 'top-right',
-      autoClose: 2500
+      autoClose: 3000,
+      onClick: () => navigate('/tables'),
+      style: { cursor: 'pointer' }
     });
+  };
+
+  const handleDownloadSidebarInvoice = () => {
+    if (safeBilled.length === 0) return;
+    const fileName = downloadOrderInvoicePdf({
+      invoiceId: `TBL${selectedTableInfo.id}-${Date.now().toString().slice(-5)}`,
+      tableNumber: selectedTableInfo.id,
+      guestName: activeGuest?.name || 'Guest',
+      guestPhone: activeGuest?.fullPhone || activeGuest?.phone || 'N/A',
+      items: safeBilled,
+      subtotal: billedSubtotal,
+      gstTax: billedGstTax,
+      serviceCharge: billedServiceCharge,
+      grandTotal: billedGrandTotal,
+      splitCount,
+      paymentMethod: 'Active Table Bill'
+    });
+    toast.success(`Invoice PDF downloaded: ${fileName}`, { icon: '📄', autoClose: 2500 });
+  };
+
+  const handlePaymentSuccessInternal = (paymentInfo) => {
+    setIsPaymentOpen(false);
+    if (onCompletePayment) {
+      onCompletePayment({
+        ...paymentInfo,
+        tableNumber: selectedTableInfo.id,
+        items: safeBilled,
+        subtotal: billedSubtotal,
+        gstTax: billedGstTax,
+        serviceCharge: billedServiceCharge,
+        grandTotal: billedGrandTotal,
+        splitCount
+      });
+    }
+    // Automatically open Feedback popup right after payment!
+    setTimeout(() => {
+      setIsFeedbackOpen(true);
+    }, 250);
   };
 
   return (
@@ -321,8 +369,25 @@ export default function OrderSidebar({
                   </div>
                 </div>
 
-                {/* Dining Experience Feedback CTA Button */}
-                <div className="feedback-cta-container">
+                {/* Payment, Invoice PDF & Dining Feedback CTA Buttons */}
+                <div className="feedback-cta-container" style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                  <button
+                    type="button"
+                    className="bk-primary-btn"
+                    style={{ width: '100%', justifyContent: 'center' }}
+                    onClick={() => setIsPaymentOpen(true)}
+                  >
+                    <FaCreditCard /> Pay ₹{billedGrandTotal} (UPI / Card / Cash)
+                  </button>
+
+                  <button
+                    type="button"
+                    className="kds-invoice-btn full-width"
+                    onClick={handleDownloadSidebarInvoice}
+                  >
+                    <FaFilePdf /> Get Invoice (PDF)
+                  </button>
+
                   <button 
                     type="button" 
                     className="feedback-trigger-btn"
@@ -349,6 +414,17 @@ export default function OrderSidebar({
           <FaCheckCircle size={16} /> Order sent to Kitchen Display!
         </div>
       )}
+
+      {/* Payment Modal (UPI QR / Card / Cash) */}
+      <PaymentModal
+        isOpen={isPaymentOpen}
+        onClose={() => setIsPaymentOpen(false)}
+        amount={billedGrandTotal}
+        splitCount={splitCount}
+        tableId={selectedTableInfo.id}
+        guestName={activeGuest ? activeGuest.name : 'Guest'}
+        onPaymentSuccess={handlePaymentSuccessInternal}
+      />
 
       {/* Dining Feedback Modal */}
       <DiningFeedbackModal 

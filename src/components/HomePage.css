@@ -92,8 +92,8 @@
 
 /* 2. PROMOTIONAL HERO BANNER ("NEW DROP") */
 .bk-hero-banner {
-  background: linear-gradient(135deg, #431407 0%, #1e1b18 50%, #180d04 100%);
-  border: 2px solid rgba(245, 158, 11, 0.4);
+  background: linear-gradient(95deg, rgba(16, 10, 5, 0.92) 0%, rgba(28, 15, 6, 0.72) 52%, rgba(16, 10, 5, 0.38) 100%), url('/images/queens_hero.jpg') center/cover no-repeat;
+  border: 2px solid rgba(245, 158, 11, 0.45);
   border-radius: 20px;
   padding: 2.5rem 2rem;
   color: #ffffff;
@@ -103,7 +103,7 @@
 }
 
 [data-theme="light"] .bk-hero-banner {
-  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 60%, #fed7aa 100%);
+  background: linear-gradient(95deg, rgba(255, 247, 237, 0.94) 0%, rgba(255, 237, 213, 0.80) 52%, rgba(254, 215, 170, 0.45) 100%), url('/images/queens_hero.jpg') center/cover no-repeat;
   border-color: #fb923c;
   color: #431407;
   box-shadow: 0 15px 30px rgba(234, 88, 12, 0.15);

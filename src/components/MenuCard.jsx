@@ -38,7 +38,17 @@ function MenuCard({
       </div>
 
       <div className="card-image-container">
-        <img src={item.image} alt={item.name} className="card-image" loading="lazy" />
+        <img 
+          src={item.image} 
+          alt={item.name} 
+          className="card-image" 
+          loading="lazy" 
+          onError={(e) => {
+            if (e.currentTarget.dataset.fallbackApplied) return;
+            e.currentTarget.dataset.fallbackApplied = 'true';
+            e.currentTarget.src = '/images/queens_logo.jpg';
+          }}
+        />
 
         {/* Heart Favorite Toggle Button */}
         {onToggleFavorite && (

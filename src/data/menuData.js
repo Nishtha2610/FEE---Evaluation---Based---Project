@@ -262,7 +262,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "4 Pcs",
     "dietary": "Vegan",
     "rating": 4.5,
-    "image": "https://images.unsplash.com/photo-1548869206-93b036288d7e?w=600&auto=format&fit=crop&q=80"
+    "image": "/images/spring_rolls.png"
   },
   {
     "id": 17,
@@ -462,7 +462,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "4 Pcs",
     "dietary": "Vegan",
     "rating": 4.5,
-    "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80"
+    "image": "/images/crispy_onion_bhaji.png"
   },
   {
     "id": 37,
@@ -482,7 +482,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "200g",
     "dietary": "Vegan",
     "rating": 4.6,
-    "image": "https://images.unsplash.com/photo-1576107232684-1279f3908594?w=600&auto=format&fit=crop&q=80"
+    "image": "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 39,
@@ -812,7 +812,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "350g",
     "dietary": "Veg",
     "rating": 4.7,
-    "image": "https://images.unsplash.com/photo-1621996346565-e3d5d6281724?w=600&auto=format&fit=crop&q=80"
+    "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 72,
@@ -1282,7 +1282,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "350g",
     "dietary": "Veg",
     "rating": 4.7,
-    "image": "https://images.unsplash.com/photo-1621996346565-e3d5d6281724?w=600&auto=format&fit=crop&q=80"
+    "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 119,
@@ -1292,7 +1292,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "300g",
     "dietary": "Vegan",
     "rating": 4.7,
-    "image": "https://images.unsplash.com/photo-1621996346565-e3d5d6281724?w=600&auto=format&fit=crop&q=80"
+    "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 120,
@@ -1332,7 +1332,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "200g",
     "dietary": "Veg",
     "rating": 4.8,
-    "image": "https://images.unsplash.com/photo-1605197161470-5b72183c5a7f?w=600&auto=format&fit=crop&q=80"
+    "image": "https://images.unsplash.com/photo-1541832676-9b763b0239ab?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 124,

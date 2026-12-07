@@ -9,12 +9,20 @@ import InteractiveTableLayout from './components/InteractiveTableLayout';
 import GuestAuthModal from './components/GuestAuthModal';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './components/HomePage';
+import OrderHistoryView from './components/OrderHistoryView';
 import { useMenu } from './context/MenuContext';
 import { useTheme } from './context/ThemeContext';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { FiSearch, FiFilter, FiAlertCircle } from 'react-icons/fi';
+import { FiSearch, FiFilter, FiAlertCircle, FiX } from 'react-icons/fi';
 import { FaHeart, FaRegHeart, FaShoppingBag } from 'react-icons/fa';
+import {
+  buildAccountSyncKey,
+  saveAccountSyncSnapshot,
+  broadcastSyncEvent,
+  subscribeSyncEvents,
+  parseCrossDeviceSyncParam
+} from './utils/cloudSync';
 import './App.css';
 
 // Tables Configuration (Nuclear 1-5, Family 6-10, Joint 11-12)
@@ -118,7 +126,14 @@ export default function App() {
         toast.info(`Removed ${item.name} from Favourites.`, { autoClose: 1500 });
       } else {
         updated = [...list, item.id];
-        toast.success(`Added ${item.name} to Favourites! ❤️`, { autoClose: 1500 });
+        toast.success(`Added ${item.name} to Favourites! ❤️ Click to view ➔`, {
+          autoClose: 2200,
+          onClick: () => {
+            setSelectedCategory('Favourites');
+            navigate('/Home');
+          },
+          style: { cursor: 'pointer' }
+        });
       }
       try {
         localStorage.setItem('qk_favorite_dishes', JSON.stringify(updated));
@@ -173,6 +188,28 @@ export default function App() {
     }
   });
 
+  // Delivered Kitchen Tickets (for Placed vs Delivered transparency log)
+  const [deliveredTickets, setDeliveredTickets] = useState(() => {
+    try {
+      const saved = localStorage.getItem('qk_delivered_tickets');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Completed / Paid Order History
+  const [orderHistory, setOrderHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem('qk_order_history');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Total global re-renders counter for audit metrics
   const [totalGlobalRenders, setTotalGlobalRenders] = useState(0);
 
@@ -196,6 +233,67 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('qk_kitchen_tickets', JSON.stringify(kitchenTickets));
   }, [kitchenTickets]);
+
+  useEffect(() => {
+    localStorage.setItem('qk_delivered_tickets', JSON.stringify(deliveredTickets));
+  }, [deliveredTickets]);
+
+  useEffect(() => {
+    localStorage.setItem('qk_order_history', JSON.stringify(orderHistory));
+  }, [orderHistory]);
+
+  // Parse cross-device sync link (?sync=...) on load
+  useEffect(() => {
+    const synced = parseCrossDeviceSyncParam(window.location.search);
+    if (synced && synced.g) {
+      setActiveGuest(synced.g);
+      if (Array.isArray(synced.f)) {
+        setFavorites(synced.f);
+        localStorage.setItem('qk_favorite_dishes', JSON.stringify(synced.f));
+      }
+      if (Array.isArray(synced.h)) {
+        setOrderHistory(synced.h);
+        localStorage.setItem('qk_order_history', JSON.stringify(synced.h));
+      }
+      if (synced.g.tableId) setSelectedTable(synced.g.tableId);
+      window.history.replaceState({}, document.title, window.location.pathname);
+      toast.success(`Synced session for ${synced.g.name}!`, {
+        icon: '🔗',
+        autoClose: 3500,
+        onClick: () => navigate('/history'),
+        style: { cursor: 'pointer' }
+      });
+    }
+  }, [navigate]);
+
+  // Account-keyed Cloud Snapshot + Cross-Tab Broadcast Sync
+  useEffect(() => {
+    if (!activeGuest) return;
+    const syncKey = activeGuest.syncKey || buildAccountSyncKey(activeGuest.countryCode || '+91', activeGuest.phone);
+    saveAccountSyncSnapshot(syncKey, {
+      guest: activeGuest,
+      favorites: safeFavorites,
+      orderHistory,
+      tableCarts
+    });
+    broadcastSyncEvent('ACCOUNT_STATE_SYNC', {
+      syncKey,
+      kitchenTickets,
+      deliveredTickets,
+      tableStatuses,
+      orderHistory
+    });
+  }, [activeGuest, safeFavorites, orderHistory, tableCarts, kitchenTickets, deliveredTickets, tableStatuses]);
+
+  // Listen for live cross-tab BroadcastChannel updates
+  useEffect(() => {
+    return subscribeSyncEvents((msg) => {
+      if (msg.type === 'ACCOUNT_STATE_SYNC' && msg.payload) {
+        if (Array.isArray(msg.payload.kitchenTickets)) setKitchenTickets(msg.payload.kitchenTickets);
+        if (Array.isArray(msg.payload.deliveredTickets)) setDeliveredTickets(msg.payload.deliveredTickets);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (activeGuest) {
@@ -299,12 +397,15 @@ export default function App() {
 
   // Send Order to Kitchen Display System (KDS)
   const handleSendToKitchen = (cartItems, note) => {
+    const nowTs = Date.now();
     const newTicket = {
       id: ticketCounter++,
       tableNumber: selectedTable,
       guestName: activeGuest ? activeGuest.name : `Guest #${selectedTable}`,
+      guestPhone: activeGuest ? (activeGuest.fullPhone || activeGuest.phone) : 'N/A',
       items: cartItems,
-      note: note
+      note: note,
+      placedAt: nowTs
     };
 
     // Add to active kitchen tickets
@@ -337,6 +438,8 @@ export default function App() {
     const targetTicket = kitchenTickets.find(t => t.id === ticketId);
     if (!targetTicket) return;
 
+    const deliveredNow = Date.now();
+
     // Append ticket items to tableServedItems
     setTableServedItems(prev => {
       const tableId = targetTicket.tableNumber;
@@ -361,20 +464,76 @@ export default function App() {
     // Automatically set table status to Served
     setTableStatuses(prev => ({ ...prev, [targetTicket.tableNumber]: 'Served' }));
 
+    // Log delivered ticket with placedAt & deliveredAt for transparency
+    setDeliveredTickets(prev => [{ ...targetTicket, deliveredAt: deliveredNow }, ...prev]);
+
     // Remove from active kitchen tickets
     setKitchenTickets(prev => prev.filter(t => t.id !== ticketId));
 
-    // Tasteful toast notification for Kitchen KDS fulfillment
-    toast.info(`Ticket #${ticketId} prepared & served to Table #${targetTicket.tableNumber}!`, {
+    // Clickable toast notification for Kitchen KDS fulfillment
+    toast.info(`Ticket #${String(ticketId).slice(-6)} served to Table #${targetTicket.tableNumber}! Click to view Bill ➔`, {
       icon: '🍽️',
       position: 'top-right',
-      autoClose: 3000
+      autoClose: 3500,
+      onClick: () => navigate('/Home'),
+      style: { cursor: 'pointer' }
     });
   };
 
-  // Guest Login / Registration Success Callback
-  const handleLoginSuccess = (guest) => {
+  // Complete Payment (UPI / Card / Cash) -> Save to Order History & Clear Table
+  const handleCompletePayment = (paymentOrder) => {
+    const orderRecord = {
+      orderId: `QK-${Date.now().toString().slice(-6)}`,
+      tableNumber: paymentOrder.tableNumber || selectedTable,
+      guestName: activeGuest ? activeGuest.name : `Guest #${selectedTable}`,
+      guestPhone: activeGuest ? (activeGuest.fullPhone || activeGuest.phone) : 'N/A',
+      items: paymentOrder.items || [],
+      subtotal: paymentOrder.subtotal || 0,
+      gstTax: paymentOrder.gstTax || 0,
+      serviceCharge: paymentOrder.serviceCharge || 0,
+      grandTotal: paymentOrder.grandTotal || 0,
+      splitCount: paymentOrder.splitCount || 1,
+      paymentMethod: paymentOrder.paymentMethod,
+      paymentModeKey: paymentOrder.paymentModeKey,
+      reference: paymentOrder.reference,
+      placedAt: deliveredTickets.find(t => t.tableNumber === (paymentOrder.tableNumber || selectedTable))?.placedAt || paymentOrder.paidAt,
+      deliveredAt: deliveredTickets.find(t => t.tableNumber === (paymentOrder.tableNumber || selectedTable))?.deliveredAt || paymentOrder.paidAt,
+      paidAt: paymentOrder.paidAt || Date.now()
+    };
+
+    setOrderHistory(prev => [orderRecord, ...prev]);
+
+    // Clear active table cart/served/billed after settlement
+    const tId = paymentOrder.tableNumber || selectedTable;
+    setTableCarts(prev => ({ ...prev, [tId]: [] }));
+    setTableServedItems(prev => ({ ...prev, [tId]: [] }));
+    setTableBilledHistory(prev => ({ ...prev, [tId]: [] }));
+    setTableStatuses(prev => ({ ...prev, [tId]: 'Ordering' }));
+
+    toast.success(`Payment ₹${orderRecord.grandTotal} via ${orderRecord.paymentMethod} confirmed! Click to view Order History ➔`, {
+      icon: '✅',
+      position: 'top-right',
+      autoClose: 4000,
+      onClick: () => navigate('/history'),
+      style: { cursor: 'pointer' }
+    });
+  };
+
+  // Guest Login / Registration Success Callback (with Cloud Snapshot Merge)
+  const handleLoginSuccess = (guest, cloudSnapshot = null) => {
     setActiveGuest(guest);
+    if (cloudSnapshot) {
+      if (Array.isArray(cloudSnapshot.favorites) && cloudSnapshot.favorites.length > 0) {
+        setFavorites(prev => Array.from(new Set([...prev, ...cloudSnapshot.favorites])));
+      }
+      if (Array.isArray(cloudSnapshot.orderHistory) && cloudSnapshot.orderHistory.length > 0) {
+        setOrderHistory(prev => {
+          const existingIds = new Set(prev.map(o => o.orderId));
+          const merged = [...prev, ...cloudSnapshot.orderHistory.filter(o => !existingIds.has(o.orderId))];
+          return merged;
+        });
+      }
+    }
     if (guest.tableId) {
       setSelectedTable(guest.tableId);
       // Synchronize table occupancy immediately
@@ -387,11 +546,13 @@ export default function App() {
       });
     }
 
-    // Aesthetic welcome toast notification
-    toast.success(`Welcome to Queen's Kitchen, ${guest.name}! Seated at Table #${guest.tableId}`, {
+    // Clickable welcome toast notification
+    toast.success(`Welcome to Queen's Kitchen, ${guest.name}! Click to browse Menu ➔`, {
       icon: '👑',
       position: 'top-right',
-      autoClose: 3500
+      autoClose: 3500,
+      onClick: () => navigate('/Home'),
+      style: { cursor: 'pointer' }
     });
   };
 
@@ -487,14 +648,15 @@ export default function App() {
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
       />
 
-      {/* Guest Authentication & Onboarding Modal (Crown click trigger) */}
+      {/* Guest Authentication & Onboarding Modal (Logo click trigger) */}
       <GuestAuthModal 
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
         activeGuest={activeGuest}
         onLoginSuccess={handleLoginSuccess}
         onLogout={handleLogout}
-        onResetAllData={handleResetAllData}
+        favorites={safeFavorites}
+        orderHistory={orderHistory}
       />
 
       {/* Main Layout Container with Protected Routes */}
@@ -544,6 +706,17 @@ export default function App() {
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                       />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          className="search-clear-btn"
+                          onClick={() => setSearchQuery('')}
+                          aria-label="Clear search"
+                          title="Clear search"
+                        >
+                          <FiX size={16} />
+                        </button>
+                      )}
                     </div>
 
                     {/* Category Toolbar & Meal Courses */}
@@ -672,6 +845,7 @@ export default function App() {
                   tableStatus={currentTableStatus}
                   setTableStatus={handleSetTableStatus}
                   onSendToKitchen={handleSendToKitchen}
+                  onCompletePayment={handleCompletePayment}
                   activeGuest={activeGuest}
                 />
 
@@ -731,7 +905,25 @@ export default function App() {
               >
                 <KitchenView 
                   kitchenTickets={kitchenTickets}
+                  deliveredTickets={deliveredTickets}
                   onMarkTicketDone={handleMarkTicketDone}
+                  activeGuest={activeGuest}
+                />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Protected Order History Route (/history) */}
+          <Route 
+            path="/history" 
+            element={
+              <ProtectedRoute 
+                activeGuest={activeGuest} 
+                onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              >
+                <OrderHistoryView 
+                  orderHistory={orderHistory}
+                  activeGuest={activeGuest}
                 />
               </ProtectedRoute>
             } 
