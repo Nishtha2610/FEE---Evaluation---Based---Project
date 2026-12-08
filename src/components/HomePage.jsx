@@ -18,6 +18,7 @@ import {
 } from 'react-icons/fa';
 import { triggerConfettiBurst } from '../utils/confetti';
 import { claimSantaGiftForUser } from '../utils/giftsAndCoupons';
+import SantaSleighSvg from './SantaSleighSvg';
 import './HomePage.css';
 
 const CHRISTMAS_TARGET_MS = new Date('2026-12-25T00:00:00+05:30').getTime();
@@ -31,12 +32,20 @@ function computeCountdown(targetMs) {
   return { days, hours, minutes, seconds };
 }
 
-const SNOWFLAKES = Array.from({ length: 22 }, (_, idx) => ({
+const SNOWFLAKES = Array.from({ length: 42 }, (_, idx) => ({
   id: idx,
-  left: `${(idx * 4.7) % 100}%`,
-  delay: `${(idx * 0.45) % 5}s`,
-  duration: `${4.5 + (idx % 4)}s`,
-  size: `${10 + (idx % 3) * 4}px`
+  left: `${(idx * 2.4 + (idx % 3) * 1.1) % 100}%`,
+  delay: `${(idx * 0.31) % 5.5}s`,
+  duration: `${4.2 + (idx % 5) * 0.9}s`,
+  size: `${8 + (idx % 3) * 4}px`,
+  glyph: idx % 3 === 0 ? '❄' : '•'
+}));
+
+const FAIRY_BULB_COLORS = ['bulb-gold', 'bulb-red', 'bulb-green', 'bulb-blue'];
+const FAIRY_BULBS = Array.from({ length: 28 }, (_, idx) => ({
+  id: idx,
+  colorClass: FAIRY_BULB_COLORS[idx % FAIRY_BULB_COLORS.length],
+  delay: `${(idx % 4) * 0.35}s`
 }));
 
 /**
@@ -292,9 +301,29 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
         </div>
       </section>
 
-      {/* 2B. CHRISTMAS & NEW YEAR OFFERS BANNER (Shifted below Hero Banner with Santa, Snow & Countdown) */}
+      {/* 2B. CHRISTMAS & NEW YEAR OFFERS BANNER (Shifted below Hero Banner with Santa, Snow, Fairy Lights & Countdown) */}
       <section className="bk-hero-banner festive-offers-banner">
-        {/* Snowfall Layer */}
+        {/* Christmas & New Year Border Fairy Lights (Top & Bottom) */}
+        <div className="fairy-lights-border top" aria-hidden="true">
+          {FAIRY_BULBS.map((b) => (
+            <span
+              key={`top-${b.id}`}
+              className={`fairy-bulb ${b.colorClass}`}
+              style={{ animationDelay: b.delay }}
+            />
+          ))}
+        </div>
+        <div className="fairy-lights-border bottom" aria-hidden="true">
+          {FAIRY_BULBS.map((b) => (
+            <span
+              key={`bot-${b.id}`}
+              className={`fairy-bulb ${b.colorClass}`}
+              style={{ animationDelay: b.delay }}
+            />
+          ))}
+        </div>
+
+        {/* Gentle White Snowfall Layer */}
         <div className="snowfall-layer" aria-hidden="true">
           {SNOWFLAKES.map((flake) => (
             <span
@@ -307,7 +336,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
                 fontSize: flake.size
               }}
             >
-              ❄
+              {flake.glyph}
             </span>
           ))}
         </div>
@@ -317,7 +346,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
           {festivePhase === 'santa' ? (
             <div key={santaCycleKey} className="santa-chariot-track">
               <div className="santa-chariot-sprite">
-                <span className="chariot-emoji">🎅🛷🦌🦌✨</span>
+                <SantaSleighSvg />
               </div>
               <span className="falling-gift gift-drop-1">🎁</span>
               <span className="falling-gift gift-drop-2">🎁</span>
@@ -392,24 +421,11 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
             </div>
           </div>
 
-          <div className="banner-right-visual">
+          <div className="banner-right-visual festive-open-stage">
             <div className="promo-callout-burst">
               <div className="burst-title">SANTA&apos;S PICK</div>
               <div className="burst-subtitle">Up to 30% OFF &amp; Free Treats</div>
               <div className="burst-price">Tap 🎁 Gift!</div>
-            </div>
-
-            <div className="floating-dish-showcase">
-              <img 
-                src="/images/dal_makhani.png" 
-                alt="Dal Makhani Royal Bowl" 
-                className="showcase-dish-img main-dish" 
-              />
-              <img 
-                src="/images/garlic_naan.png" 
-                alt="Garlic Naan" 
-                className="showcase-dish-img side-dish" 
-              />
             </div>
           </div>
         </div>

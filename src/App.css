@@ -4610,3 +4610,80 @@ a.tab-btn.active {
   font-weight: 700;
   margin-top: 0.35rem;
 }
+
+
+/* ==========================================
+   BUTTON HOVER & LIGHT MODE CONTRAST FIXES
+========================================== */
+
+/* Replace plain blue hover on all nav tabs & buttons with Royal Gold */
+.tab-btn,
+a.tab-btn {
+  color: #fef3c7;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover,
+a.tab-btn:hover {
+  background: rgba(251, 191, 36, 0.2) !important;
+  color: #fde047 !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+}
+
+[data-theme="light"] .tab-btn,
+[data-theme="light"] a.tab-btn {
+  color: #451a03 !important;
+}
+
+[data-theme="light"] .tab-btn:hover,
+[data-theme="light"] a.tab-btn:hover {
+  background: rgba(251, 191, 36, 0.3) !important;
+  color: #78350f !important;
+  border-color: rgba(217, 119, 6, 0.6) !important;
+}
+
+[data-theme="light"] .tab-btn.active,
+[data-theme="light"] a.tab-btn.active {
+  color: #1a0f07 !important;
+}
+
+/* Fix Naive / Optimized Mode buttons in Light & Dark Mode */
+.mode-btn {
+  color: #e2e8f0;
+}
+
+[data-theme="light"] .mode-btn {
+  color: #451a03 !important;
+}
+
+.mode-btn.naive.active,
+[data-theme="light"] .mode-btn.naive.active {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  font-weight: 800;
+}
+
+.mode-btn.optimized.active,
+[data-theme="light"] .mode-btn.optimized.active {
+  background: linear-gradient(135deg, #fde047, #f59e0b) !important;
+  color: #1a0f07 !important;
+  font-weight: 800;
+}
+
+/* Ensure secondary / filter buttons never hover plain blue with unreadable text */
+.bk-secondary-btn:hover,
+.view-all-link-btn:hover,
+.cat-pill:hover,
+.subcat-pill:hover {
+  background: rgba(251, 191, 36, 0.22) !important;
+  border-color: rgba(251, 191, 36, 0.6) !important;
+  color: #fde047 !important;
+}
+
+[data-theme="light"] .bk-secondary-btn:hover,
+[data-theme="light"] .view-all-link-btn:hover,
+[data-theme="light"] .cat-pill:hover,
+[data-theme="light"] .subcat-pill:hover {
+  background: rgba(251, 191, 36, 0.32) !important;
+  color: #451a03 !important;
+}

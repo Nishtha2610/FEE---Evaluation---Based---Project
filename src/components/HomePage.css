@@ -90,24 +90,30 @@
   color: var(--accent-gold);
 }
 
-/* 2. FESTIVE CHRISTMAS & NEW YEAR OFFERS BANNER (Royal Espresso & Gold) */
-.bk-hero-banner {
-  background: radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.16), transparent 45%),
-              linear-gradient(135deg, #160c05 0%, #241307 52%, #0f0804 100%);
-  border: 2px solid rgba(251, 191, 36, 0.45);
+/* 2. FESTIVE CHRISTMAS & NEW YEAR OFFERS BANNER (Rich Royal Festive Theme in Both Dark & Light Mode) */
+.bk-hero-banner,
+[data-theme="light"] .bk-hero-banner {
+  background: radial-gradient(circle at 78% 24%, rgba(251, 191, 36, 0.2), transparent 46%),
+              linear-gradient(135deg, #240c0a 0%, #1c0f07 55%, #0e0703 100%);
+  border: 2px solid rgba(251, 191, 36, 0.52);
   border-radius: 22px;
   padding: 2.3rem 2rem;
   color: #ffffff;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
 }
 
-[data-theme="light"] .bk-hero-banner {
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 58%, #fde68a 100%);
-  border-color: #f59e0b;
-  color: #451a03;
-  box-shadow: 0 15px 30px rgba(217, 119, 6, 0.18);
+[data-theme="light"] .bk-hero-banner .banner-headline,
+[data-theme="light"] .bk-hero-banner .countdown-label,
+[data-theme="light"] .bk-hero-banner .cd-unit strong,
+[data-theme="light"] .bk-hero-banner .cd-unit span,
+[data-theme="light"] .bk-hero-banner .coupons-wallet-btn {
+  color: #fef3c7 !important;
+}
+
+[data-theme="light"] .bk-hero-banner .christmas-countdown-box {
+  background: rgba(0, 0, 0, 0.42) !important;
 }
 
 .hero-banner-inner {
@@ -1189,20 +1195,24 @@
 
 .queens-hero-image-frame {
   width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
-  border: 2px solid rgba(251, 191, 36, 0.5);
+  border: 2px solid rgba(251, 191, 36, 0.55);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
   cursor: pointer;
-  background: #0d0704;
+  background: radial-gradient(circle at center, #1b0f06 0%, #090502 100%);
 }
 
 .queens-hero-banner-img {
   width: 100%;
   height: auto;
-  max-height: 520px;
-  object-fit: cover;
+  max-height: 390px;
+  object-fit: contain;
   display: block;
+  margin: 0 auto;
+  image-rendering: -webkit-optimize-contrast;
   transition: transform 0.35s ease;
 }
 
@@ -1232,20 +1242,74 @@
   background: rgba(251, 191, 36, 0.22);
 }
 
-/* Snowfall Layer */
+/* Christmas & New Year Fairy Lights Border */
+.fairy-lights-border {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 10px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.fairy-lights-border.top {
+  top: 4px;
+}
+
+.fairy-lights-border.bottom {
+  bottom: 4px;
+}
+
+.fairy-bulb {
+  width: 9px;
+  height: 11px;
+  border-radius: 50% 50% 60% 60%;
+  animation: fairyTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+.bulb-gold {
+  background: #fde047;
+  box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.8);
+}
+
+.bulb-red {
+  background: #f87171;
+  box-shadow: 0 0 10px #ef4444, 0 0 18px rgba(239, 68, 68, 0.8);
+}
+
+.bulb-green {
+  background: #4ade80;
+  box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34, 197, 94, 0.8);
+}
+
+.bulb-blue {
+  background: #60a5fa;
+  box-shadow: 0 0 10px #3b82f6, 0 0 18px rgba(59, 130, 246, 0.8);
+}
+
+@keyframes fairyTwinkle {
+  0% { opacity: 0.45; transform: scale(0.88); }
+  100% { opacity: 1; transform: scale(1.15); }
+}
+
+/* Snowfall Layer (Crisp Gentle White Snow) */
 .snowfall-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  z-index: 1;
+  z-index: 2;
 }
 
 .snowflake {
   position: absolute;
   top: -24px;
-  color: rgba(255, 255, 255, 0.85);
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+  opacity: 0.85;
   animation-name: snowfallAnim;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -1285,10 +1349,44 @@
 
 .santa-chariot-sprite {
   position: absolute;
-  font-size: 2rem;
-  white-space: nowrap;
-  filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.7));
+  filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.6));
   animation: santaDiagonalRide 9s linear forwards;
+}
+
+.santa-svg-chariot {
+  display: block;
+}
+
+.reindeer-leg-front,
+.reindeer-leg-front-alt {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: reindeerGallopFront 0.36s ease-in-out infinite alternate;
+}
+
+.reindeer-leg-back,
+.reindeer-leg-back-alt {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: reindeerGallopBack 0.36s ease-in-out infinite alternate;
+}
+
+.reindeer-leg-front-alt {
+  animation-delay: 0.14s;
+}
+
+.reindeer-leg-back-alt {
+  animation-delay: 0.14s;
+}
+
+@keyframes reindeerGallopFront {
+  0% { transform: rotate(-22deg); }
+  100% { transform: rotate(24deg); }
+}
+
+@keyframes reindeerGallopBack {
+  0% { transform: rotate(22deg); }
+  100% { transform: rotate(-24deg); }
 }
 
 @keyframes santaDiagonalRide {
