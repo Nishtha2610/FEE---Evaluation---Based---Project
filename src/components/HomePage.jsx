@@ -331,7 +331,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
         </div>
       </div>
 
-      {/* 2. CLEAN HERO BANNER (Dedicated queens_hero.jpg Showcase + Golden Pill CTAs) */}
+      {/* 2. CLEAN HERO BANNER (Dedicated queens_hero.jpg Showcase) */}
       <section className="queens-clean-hero-section">
         <div className="queens-hero-image-frame" onClick={() => handleStartOrder('All')} title="Click to Explore Our Digital Menu">
           <img
@@ -339,17 +339,6 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
             alt="Queen's Kitchen - More than just food... a royal treat!"
             className="queens-hero-banner-img"
           />
-        </div>
-        <div className="queens-hero-cta-strip">
-          <button type="button" className="bk-primary-btn" onClick={() => handleStartOrder('All')}>
-            <FaUtensils /> Explore Digital Menu <FaChevronRight />
-          </button>
-          <button type="button" className="bk-secondary-btn" onClick={handleViewFloorPlan}>
-            Reserve Table Floor Plan <FaChevronRight />
-          </button>
-          <button type="button" className="bk-secondary-btn" onClick={() => onOpenCouponsModal && onOpenCouponsModal()}>
-            <FaTicketAlt /> Coupons &amp; Gifts
-          </button>
         </div>
       </section>
 

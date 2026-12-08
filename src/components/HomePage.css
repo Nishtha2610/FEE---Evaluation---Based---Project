@@ -1481,8 +1481,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 35%;
-  right: 24%;
+  left: 31%;
+  right: 20%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1494,7 +1494,7 @@
 
 .glitter-newyear-text {
   font-family: 'Jokerman', 'Henny Penny', 'Cinzel', cursive;
-  font-size: clamp(2.15rem, 3.85vw, 3.35rem);
+  font-size: clamp(2.45rem, 4.45vw, 3.85rem);
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
