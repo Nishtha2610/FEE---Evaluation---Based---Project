@@ -1195,23 +1195,21 @@
 
 .queens-hero-image-frame {
   width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
   border-radius: 22px;
   overflow: hidden;
   border: 2px solid rgba(251, 191, 36, 0.55);
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
   cursor: pointer;
-  background: radial-gradient(circle at center, #1b0f06 0%, #090502 100%);
+  background: #090502;
 }
 
 .queens-hero-banner-img {
   width: 100%;
   height: auto;
-  max-height: 390px;
-  object-fit: contain;
+  max-height: 430px;
+  object-fit: cover;
+  object-position: center 62%;
   display: block;
-  margin: 0 auto;
   image-rendering: -webkit-optimize-contrast;
   transition: transform 0.35s ease;
 }
@@ -1242,60 +1240,75 @@
   background: rgba(251, 191, 36, 0.22);
 }
 
-/* Christmas & New Year Fairy Lights Border */
+/* Christmas & New Year Fairy Lights Border (All 4 Sides with Enhanced Glow) */
 .fairy-lights-border {
   position: absolute;
-  left: 0;
-  right: 0;
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 0 10px;
   pointer-events: none;
   z-index: 4;
 }
 
 .fairy-lights-border.top {
-  top: 4px;
+  top: 5px;
+  left: 12px;
+  right: 12px;
 }
 
 .fairy-lights-border.bottom {
-  bottom: 4px;
+  bottom: 5px;
+  left: 12px;
+  right: 12px;
+}
+
+.fairy-lights-border.left {
+  top: 18px;
+  bottom: 18px;
+  left: 5px;
+  flex-direction: column;
+}
+
+.fairy-lights-border.right {
+  top: 18px;
+  bottom: 18px;
+  right: 5px;
+  flex-direction: column;
 }
 
 .fairy-bulb {
-  width: 9px;
-  height: 11px;
+  width: 10px;
+  height: 12px;
   border-radius: 50% 50% 60% 60%;
-  animation: fairyTwinkle 1.6s ease-in-out infinite alternate;
+  animation: fairyTwinkle 1.35s ease-in-out infinite alternate;
 }
 
 .bulb-gold {
-  background: #fde047;
-  box-shadow: 0 0 10px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.8);
+  background: #fef08a;
+  box-shadow: 0 0 8px #fde047, 0 0 18px #fbbf24, 0 0 28px rgba(251, 191, 36, 0.95);
 }
 
 .bulb-red {
-  background: #f87171;
-  box-shadow: 0 0 10px #ef4444, 0 0 18px rgba(239, 68, 68, 0.8);
+  background: #fca5a5;
+  box-shadow: 0 0 8px #f87171, 0 0 18px #ef4444, 0 0 28px rgba(239, 68, 68, 0.95);
 }
 
 .bulb-green {
-  background: #4ade80;
-  box-shadow: 0 0 10px #22c55e, 0 0 18px rgba(34, 197, 94, 0.8);
+  background: #86efac;
+  box-shadow: 0 0 8px #4ade80, 0 0 18px #22c55e, 0 0 28px rgba(34, 197, 94, 0.95);
 }
 
 .bulb-blue {
-  background: #60a5fa;
-  box-shadow: 0 0 10px #3b82f6, 0 0 18px rgba(59, 130, 246, 0.8);
+  background: #93c5fd;
+  box-shadow: 0 0 8px #60a5fa, 0 0 18px #3b82f6, 0 0 28px rgba(59, 130, 246, 0.95);
 }
 
 @keyframes fairyTwinkle {
-  0% { opacity: 0.45; transform: scale(0.88); }
-  100% { opacity: 1; transform: scale(1.15); }
+  0% { opacity: 0.55; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1.22); }
 }
 
-/* Snowfall Layer (Crisp Gentle White Snow) */
+/* Snowfall Layer (Glass-Like White Snowflake Shapes) */
 .snowfall-layer {
   position: absolute;
   inset: 0;
@@ -1306,10 +1319,11 @@
 
 .snowflake {
   position: absolute;
-  top: -24px;
-  color: #ffffff;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
-  opacity: 0.85;
+  top: -28px;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 16px rgba(186, 230, 253, 0.65);
+  opacity: 0.88;
+  backdrop-filter: blur(1px);
   animation-name: snowfallAnim;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -1454,12 +1468,23 @@
 
 .glitter-newyear-overlay {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 46%;
+  right: 2%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle, rgba(24, 13, 4, 0.72) 0%, transparent 72%);
+  text-align: center;
+  background: radial-gradient(circle, rgba(24, 13, 4, 0.68) 0%, transparent 72%);
   animation: glitterFadeInOut 5s ease-in-out forwards;
+}
+
+@media (max-width: 768px) {
+  .glitter-newyear-overlay {
+    left: 0;
+    right: 0;
+  }
 }
 
 .glitter-newyear-text {
@@ -1487,10 +1512,13 @@
   100% { opacity: 0; transform: scale(0.95); }
 }
 
-/* Jokerman Live Countdown Clock */
+/* Jokerman Live Countdown Clock (Compact Fit-Content Box) */
 .christmas-countdown-box {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
   margin: 0.9rem 0 1.25rem;
-  padding: 0.9rem 1.1rem;
+  padding: 0.85rem 1.05rem;
   border-radius: 16px;
   background: rgba(0, 0, 0, 0.42);
   border: 1px solid rgba(251, 191, 36, 0.42);

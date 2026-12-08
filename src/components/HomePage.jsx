@@ -32,17 +32,23 @@ function computeCountdown(targetMs) {
   return { days, hours, minutes, seconds };
 }
 
-const SNOWFLAKES = Array.from({ length: 42 }, (_, idx) => ({
+const SNOWFLAKES = Array.from({ length: 65 }, (_, idx) => ({
   id: idx,
-  left: `${(idx * 2.4 + (idx % 3) * 1.1) % 100}%`,
-  delay: `${(idx * 0.31) % 5.5}s`,
-  duration: `${4.2 + (idx % 5) * 0.9}s`,
-  size: `${8 + (idx % 3) * 4}px`,
-  glyph: idx % 3 === 0 ? '❄' : '•'
+  left: `${(idx * 1.54 + (idx % 5) * 0.7) % 100}%`,
+  delay: `${(idx * 0.23) % 6}s`,
+  duration: `${4.5 + (idx % 6) * 0.85}s`,
+  size: `${11 + (idx % 4) * 3}px`,
+  glyph: idx % 3 === 0 ? '❄' : idx % 3 === 1 ? '❅' : '❆'
 }));
 
 const FAIRY_BULB_COLORS = ['bulb-gold', 'bulb-red', 'bulb-green', 'bulb-blue'];
-const FAIRY_BULBS = Array.from({ length: 28 }, (_, idx) => ({
+const FAIRY_BULBS = Array.from({ length: 30 }, (_, idx) => ({
+  id: idx,
+  colorClass: FAIRY_BULB_COLORS[idx % FAIRY_BULB_COLORS.length],
+  delay: `${(idx % 4) * 0.32}s`
+}));
+
+const FAIRY_SIDE_BULBS = Array.from({ length: 10 }, (_, idx) => ({
   id: idx,
   colorClass: FAIRY_BULB_COLORS[idx % FAIRY_BULB_COLORS.length],
   delay: `${(idx % 4) * 0.35}s`
@@ -303,7 +309,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
 
       {/* 2B. CHRISTMAS & NEW YEAR OFFERS BANNER (Shifted below Hero Banner with Santa, Snow, Fairy Lights & Countdown) */}
       <section className="bk-hero-banner festive-offers-banner">
-        {/* Christmas & New Year Border Fairy Lights (Top & Bottom) */}
+        {/* Christmas & New Year Border Fairy Lights (Top, Bottom, Left & Right) */}
         <div className="fairy-lights-border top" aria-hidden="true">
           {FAIRY_BULBS.map((b) => (
             <span
@@ -317,6 +323,24 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
           {FAIRY_BULBS.map((b) => (
             <span
               key={`bot-${b.id}`}
+              className={`fairy-bulb ${b.colorClass}`}
+              style={{ animationDelay: b.delay }}
+            />
+          ))}
+        </div>
+        <div className="fairy-lights-border left" aria-hidden="true">
+          {FAIRY_SIDE_BULBS.map((b) => (
+            <span
+              key={`left-${b.id}`}
+              className={`fairy-bulb ${b.colorClass}`}
+              style={{ animationDelay: b.delay }}
+            />
+          ))}
+        </div>
+        <div className="fairy-lights-border right" aria-hidden="true">
+          {FAIRY_SIDE_BULBS.map((b) => (
+            <span
+              key={`right-${b.id}`}
               className={`fairy-bulb ${b.colorClass}`}
               style={{ animationDelay: b.delay }}
             />
