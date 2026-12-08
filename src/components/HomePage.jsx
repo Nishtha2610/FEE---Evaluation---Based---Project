@@ -60,6 +60,18 @@ const FAIRY_SIDE_BULBS = Array.from({ length: 10 }, (_, idx) => ({
   delay: `${(idx % 4) * 0.35}s`
 }));
 
+// Continuous stream of falling gifts every 0.3s along Santa's 9s diagonal ride
+const FALLING_GIFTS = Array.from({ length: 24 }, (_, idx) => {
+  const progress = idx / 23;
+  const jitter = ((idx % 5) - 2) * 1.8;
+  return {
+    id: idx,
+    left: `${Math.min(90, Math.max(4, 6 + progress * 82 + jitter))}%`,
+    bottom: `${Math.min(82, Math.max(14, 16 + progress * 62))}%`,
+    delay: `${(0.3 + idx * 0.3).toFixed(1)}s`
+  };
+});
+
 /**
  * HomePage Component
  * Modern candid, vibrant royal restaurant homepage featuring:
@@ -371,21 +383,26 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
           ))}
         </div>
 
-        {/* Santa & Reindeer Diagonal Ride + 8 Falling Gifts + 5s Glittery Happy New Year Loop */}
+        {/* Santa & Reindeer Diagonal Ride + Continuous Falling Gifts (every 0.3s) + 5s Glittery Happy New Year Loop */}
         <div className="santa-stage-overlay" aria-hidden="true">
           {festivePhase === 'santa' ? (
             <div key={santaCycleKey} className="santa-chariot-track">
               <div className="santa-chariot-sprite">
                 <SantaSleighSvg />
               </div>
-              <span className="falling-gift gift-drop-1">🎁</span>
-              <span className="falling-gift gift-drop-2">🎁</span>
-              <span className="falling-gift gift-drop-3">🎁</span>
-              <span className="falling-gift gift-drop-4">🎁</span>
-              <span className="falling-gift gift-drop-5">🎁</span>
-              <span className="falling-gift gift-drop-6">🎁</span>
-              <span className="falling-gift gift-drop-7">🎁</span>
-              <span className="falling-gift gift-drop-8">🎁</span>
+              {FALLING_GIFTS.map((g) => (
+                <span
+                  key={g.id}
+                  className="falling-gift continuous-gift-drop"
+                  style={{
+                    left: g.left,
+                    bottom: g.bottom,
+                    animationDelay: g.delay
+                  }}
+                >
+                  🎁
+                </span>
+              ))}
             </div>
           ) : (
             <div className="glitter-newyear-overlay">
@@ -457,35 +474,41 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
           </div>
 
           <div className="banner-right-visual festive-open-stage">
-            <div className="promo-callout-burst">
-              <div className="burst-title">SANTA&apos;S PICK</div>
-              <div className="burst-subtitle">Up to 30% OFF &amp; Free Treats</div>
-              <div className="burst-price">Tap 🎁 Gift!</div>
-            </div>
-
-            <div className="festive-right-coupons-stack">
+            <div className="festive-stickers-column">
               <div
-                className="festive-mini-coupon-card"
-                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                className="festive-coupon-sticker sticker-tilt-right"
+                onClick={handleGiftIconClick}
                 role="button"
                 tabIndex={0}
-                title="View & copy coupon code"
+                title="Tap to unwrap Santa's Gift"
               >
-                <span className="mini-coupon-tag">🎄 ANY ORDER SPECIAL</span>
-                <h4>5% OFF Instant • Code: SANTA5</h4>
-                <p>No minimum spend! Redeemable on any dine-in order.</p>
+                <div className="burst-title">SANTA&apos;S PICK</div>
+                <div className="burst-subtitle">Up to 30% OFF &amp; Free Treats</div>
+                <div className="burst-price">Tap 🎁 Gift!</div>
               </div>
 
               <div
-                className="festive-mini-coupon-card"
+                className="festive-coupon-sticker sticker-tilt-left"
                 onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
                 role="button"
                 tabIndex={0}
-                title="View & copy coupon code"
+                title="View & copy coupon code SANTA5"
               >
-                <span className="mini-coupon-tag">🍨 ROYAL FEAST BONUS</span>
-                <h4>Free Dessert &amp; Free Drinks!</h4>
-                <p>Free Dessert on ₹1,000+ &amp; Free Drinks on ₹4,500+ (T&amp;C).</p>
+                <div className="burst-title">ANY ORDER SPECIAL</div>
+                <div className="burst-subtitle">5% OFF Instant (No Min.)</div>
+                <div className="burst-price">Code: SANTA5</div>
+              </div>
+
+              <div
+                className="festive-coupon-sticker sticker-tilt-right-soft"
+                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                role="button"
+                tabIndex={0}
+                title="View Free Dessert & Free Drinks offers"
+              >
+                <div className="burst-title">ROYAL FEAST BONUS</div>
+                <div className="burst-subtitle">Free Dessert (₹1000+) &amp; Drinks (₹4500+)</div>
+                <div className="burst-price">T&amp;C Applies</div>
               </div>
             </div>
           </div>

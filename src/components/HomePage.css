@@ -1428,52 +1428,8 @@
   filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.65));
 }
 
-.gift-drop-1 {
-  left: 10%;
-  bottom: 20%;
-  animation: giftDropFall 2.2s ease-in 0.8s forwards;
-}
-
-.gift-drop-2 {
-  left: 21%;
-  bottom: 28%;
-  animation: giftDropFall 2.2s ease-in 1.7s forwards;
-}
-
-.gift-drop-3 {
-  left: 32%;
-  bottom: 36%;
-  animation: giftDropFall 2.2s ease-in 2.6s forwards;
-}
-
-.gift-drop-4 {
-  left: 43%;
-  bottom: 44%;
-  animation: giftDropFall 2.2s ease-in 3.5s forwards;
-}
-
-.gift-drop-5 {
-  left: 54%;
-  bottom: 52%;
-  animation: giftDropFall 2.2s ease-in 4.4s forwards;
-}
-
-.gift-drop-6 {
-  left: 65%;
-  bottom: 60%;
-  animation: giftDropFall 2.2s ease-in 5.3s forwards;
-}
-
-.gift-drop-7 {
-  left: 76%;
-  bottom: 68%;
-  animation: giftDropFall 2.2s ease-in 6.2s forwards;
-}
-
-.gift-drop-8 {
-  left: 86%;
-  bottom: 75%;
-  animation: giftDropFall 2.2s ease-in 7.1s forwards;
+.continuous-gift-drop {
+  animation: giftDropFall 2.1s ease-in forwards;
 }
 
 @keyframes giftDropFall {
@@ -1495,26 +1451,42 @@
 
 .glitter-newyear-overlay {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 36%;
+  right: 25%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: radial-gradient(circle, rgba(20, 10, 4, 0.80) 0%, rgba(20, 10, 4, 0.35) 55%, transparent 80%);
+  padding: 0 0.5rem;
+  background: radial-gradient(circle, rgba(20, 10, 4, 0.72) 0%, transparent 75%);
   animation: glitterFadeInOut 5s ease-in-out forwards;
 }
 
 .glitter-newyear-text {
   font-family: 'Jokerman', 'Henny Penny', 'Cinzel', cursive;
-  font-size: clamp(2.35rem, 5.2vw, 3.9rem);
+  font-size: clamp(1.55rem, 2.85vw, 2.45rem);
   font-weight: 900;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
   background: linear-gradient(90deg, #fde047, #ffffff, #fbbf24, #f97316, #fde047);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.95));
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.95));
   animation: glitterShimmer 1.4s linear infinite;
+}
+
+@media (max-width: 992px) {
+  .glitter-newyear-overlay {
+    left: 0;
+    right: 0;
+  }
+
+  .glitter-newyear-text {
+    white-space: normal;
+  }
 }
 
 @keyframes glitterShimmer {
@@ -1735,5 +1707,82 @@
 
   .festive-right-coupons-stack {
     max-width: 100%;
+  }
+}
+
+
+/* Tilted Yellow Coupon Stickers Column on Right Side */
+.festive-stickers-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.95rem;
+  position: relative;
+  z-index: 5;
+}
+
+.festive-coupon-sticker {
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #f59e0b 100%);
+  color: #1a0f07;
+  padding: 0.65rem 1.05rem;
+  border-radius: 12px;
+  border: 2px dashed rgba(120, 53, 15, 0.72);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 14px rgba(251, 191, 36, 0.35);
+  text-align: center;
+  min-width: 215px;
+  max-width: 255px;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sticker-tilt-right {
+  transform: rotate(5deg);
+}
+
+.sticker-tilt-left {
+  transform: rotate(-5.5deg);
+}
+
+.sticker-tilt-right-soft {
+  transform: rotate(3.5deg);
+}
+
+.festive-coupon-sticker:hover {
+  transform: rotate(0deg) scale(1.04);
+  box-shadow: 0 12px 28px rgba(251, 191, 36, 0.6);
+}
+
+.festive-coupon-sticker .burst-title {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  color: #7c2d12;
+  margin-bottom: 2px;
+}
+
+.festive-coupon-sticker .burst-subtitle {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1a0f07;
+  line-height: 1.2;
+}
+
+.festive-coupon-sticker .burst-price {
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #991b1b;
+  margin-top: 3px;
+}
+
+@media (max-width: 768px) {
+  .festive-stickers-column {
+    align-items: center;
+    width: 100%;
+  }
+
+  .festive-coupon-sticker {
+    width: 100%;
+    max-width: 290px;
+    transform: rotate(0deg);
   }
 }
