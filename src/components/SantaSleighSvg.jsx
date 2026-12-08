@@ -8,8 +8,8 @@ export default function SantaSleighSvg() {
   return (
     <svg
       viewBox="0 0 260 110"
-      width="220"
-      height="92"
+      width="290"
+      height="122"
       className="santa-svg-chariot"
       role="img"
       aria-label="Santa riding his reindeer chariot"

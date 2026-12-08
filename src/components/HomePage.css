@@ -1360,8 +1360,15 @@
 
 .santa-chariot-sprite {
   position: absolute;
-  filter: drop-shadow(0 6px 14px rgba(251, 191, 36, 0.6));
-  animation: santaDiagonalRide 9s linear forwards;
+  filter: drop-shadow(0 8px 18px rgba(251, 191, 36, 0.7));
+}
+
+.santa-ride-up {
+  animation: santaDiagonalRide 7.5s linear forwards;
+}
+
+.santa-ride-down {
+  animation: santaDiagonalRideDown 7.5s linear forwards;
 }
 
 .santa-svg-chariot {
@@ -1402,9 +1409,9 @@
 
 @keyframes santaDiagonalRide {
   0% {
-    left: -18%;
-    bottom: 4%;
-    transform: rotate(-16deg) scale(0.95);
+    left: -20%;
+    bottom: 2%;
+    transform: rotate(-16deg) scale(1);
     opacity: 0;
   }
   8% {
@@ -1415,17 +1422,38 @@
   }
   100% {
     left: 104%;
-    bottom: 80%;
-    transform: rotate(-16deg) scale(1.08);
+    bottom: 78%;
+    transform: rotate(-16deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes santaDiagonalRideDown {
+  0% {
+    left: -20%;
+    bottom: 76%;
+    transform: rotate(15deg) scale(1);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 104%;
+    bottom: 2%;
+    transform: rotate(15deg) scale(1.1);
     opacity: 0;
   }
 }
 
 .falling-gift {
   position: absolute;
-  font-size: 1.55rem;
+  font-size: 2.05rem;
   opacity: 0;
-  filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.65));
+  filter: drop-shadow(0 5px 12px rgba(251, 191, 36, 0.75));
 }
 
 .continuous-gift-drop {
@@ -1453,8 +1481,8 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 36%;
-  right: 25%;
+  left: 35%;
+  right: 24%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1466,7 +1494,7 @@
 
 .glitter-newyear-text {
   font-family: 'Jokerman', 'Henny Penny', 'Cinzel', cursive;
-  font-size: clamp(1.55rem, 2.85vw, 2.45rem);
+  font-size: clamp(1.85rem, 3.35vw, 2.9rem);
   font-weight: 900;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -1474,8 +1502,34 @@
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.95));
-  animation: glitterShimmer 1.4s linear infinite;
+  filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.98));
+  animation: glitterShimmer 1.3s linear infinite;
+}
+
+.newyear-sparks-ring {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ny-glitter-spark {
+  position: absolute;
+  font-size: 1.5rem;
+  color: #fde047;
+  text-shadow: 0 0 12px #ffffff, 0 0 22px #fbbf24;
+  animation: nySparkBurst 5s ease-in-out forwards;
+}
+
+@keyframes nySparkBurst {
+  0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 0; }
+  10% { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(90deg); opacity: 1; }
+  22% { transform: translate(calc(var(--tx) * 1.2), calc(var(--ty) * 1.2)) scale(0.7) rotate(180deg); opacity: 0.2; }
+  78% { transform: translate(calc(var(--tx) * 0.4), calc(var(--ty) * 0.4)) scale(0.8) rotate(220deg); opacity: 0.25; }
+  90% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(320deg); opacity: 1; }
+  100% { transform: translate(calc(var(--tx) * 1.35), calc(var(--ty) * 1.35)) scale(0) rotate(400deg); opacity: 0; }
 }
 
 @media (max-width: 992px) {

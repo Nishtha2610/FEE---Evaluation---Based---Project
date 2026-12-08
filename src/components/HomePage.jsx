@@ -60,17 +60,40 @@ const FAIRY_SIDE_BULBS = Array.from({ length: 10 }, (_, idx) => ({
   delay: `${(idx % 4) * 0.35}s`
 }));
 
-// Continuous stream of falling gifts every 0.3s along Santa's 9s diagonal ride
-const FALLING_GIFTS = Array.from({ length: 24 }, (_, idx) => {
+// Continuous stream of falling gifts every 0.3s along Santa's upward diagonal ride (bottom-left -> top-right)
+const FALLING_GIFTS_UP = Array.from({ length: 24 }, (_, idx) => {
   const progress = idx / 23;
   const jitter = ((idx % 5) - 2) * 1.8;
   return {
-    id: idx,
-    left: `${Math.min(90, Math.max(4, 6 + progress * 82 + jitter))}%`,
-    bottom: `${Math.min(82, Math.max(14, 16 + progress * 62))}%`,
-    delay: `${(0.3 + idx * 0.3).toFixed(1)}s`
+    id: `up-${idx}`,
+    left: `${Math.min(92, Math.max(4, 6 + progress * 84 + jitter))}%`,
+    bottom: `${Math.min(82, Math.max(14, 15 + progress * 64))}%`,
+    delay: `${(0.25 + idx * 0.3).toFixed(2)}s`
   };
 });
+
+// Continuous stream of falling gifts every 0.3s along Santa's downward diagonal ride (top-left -> bottom-right)
+const FALLING_GIFTS_DOWN = Array.from({ length: 24 }, (_, idx) => {
+  const progress = idx / 23;
+  const jitter = ((idx % 5) - 2) * 1.8;
+  return {
+    id: `down-${idx}`,
+    left: `${Math.min(92, Math.max(4, 6 + progress * 84 + jitter))}%`,
+    bottom: `${Math.min(82, Math.max(16, 78 - progress * 60))}%`,
+    delay: `${(0.25 + idx * 0.3).toFixed(2)}s`
+  };
+});
+
+const NEW_YEAR_SPARKS = [
+  { id: 1, tx: '-110px', ty: '-55px', delay: '0s' },
+  { id: 2, tx: '115px', ty: '-58px', delay: '0.06s' },
+  { id: 3, tx: '-140px', ty: '10px', delay: '0.12s' },
+  { id: 4, tx: '145px', ty: '12px', delay: '0.08s' },
+  { id: 5, tx: '-95px', ty: '58px', delay: '0.15s' },
+  { id: 6, tx: '100px', ty: '60px', delay: '0.04s' },
+  { id: 7, tx: '0px', ty: '-68px', delay: '0.1s' },
+  { id: 8, tx: '0px', ty: '68px', delay: '0.14s' }
+];
 
 /**
  * HomePage Component
@@ -87,8 +110,8 @@ const FALLING_GIFTS = Array.from({ length: 24 }, (_, idx) => {
 export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategory, onOpenGiftModal, onOpenCouponsModal }) {
   const navigate = useNavigate();
   const [countdown, setCountdown] = useState(() => computeCountdown(CHRISTMAS_TARGET_MS));
-  // Santa ride (9s) -> Glittery Happy New Year (5s) -> Loop
-  const [festivePhase, setFestivePhase] = useState('santa'); // 'santa' | 'newyear'
+  // Santa upward (7.5s) -> Santa downward (7.5s) -> Glittery Happy New Year (5s) -> Loop
+  const [festivePhase, setFestivePhase] = useState('santa-up'); // 'santa-up' | 'santa-down' | 'newyear'
   const [santaCycleKey, setSantaCycleKey] = useState(0);
 
   useEffect(() => {
@@ -100,14 +123,19 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
 
   useEffect(() => {
     let phaseTimer;
-    if (festivePhase === 'santa') {
+    if (festivePhase === 'santa-up') {
+      phaseTimer = setTimeout(() => {
+        setSantaCycleKey((k) => k + 1);
+        setFestivePhase('santa-down');
+      }, 7500);
+    } else if (festivePhase === 'santa-down') {
       phaseTimer = setTimeout(() => {
         setFestivePhase('newyear');
-      }, 9000);
+      }, 7500);
     } else {
       phaseTimer = setTimeout(() => {
         setSantaCycleKey((k) => k + 1);
-        setFestivePhase('santa');
+        setFestivePhase('santa-up');
       }, 5000);
     }
     return () => clearTimeout(phaseTimer);
@@ -383,14 +411,33 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
           ))}
         </div>
 
-        {/* Santa & Reindeer Diagonal Ride + Continuous Falling Gifts (every 0.3s) + 5s Glittery Happy New Year Loop */}
+        {/* Santa 2-Way Diagonal Rides + Continuous 0.3s Falling Gifts + 5s Glittery Happy New Year with Entry/Exit Sparks */}
         <div className="santa-stage-overlay" aria-hidden="true">
-          {festivePhase === 'santa' ? (
-            <div key={santaCycleKey} className="santa-chariot-track">
-              <div className="santa-chariot-sprite">
+          {festivePhase === 'santa-up' ? (
+            <div key={`up-${santaCycleKey}`} className="santa-chariot-track">
+              <div className="santa-chariot-sprite santa-ride-up">
                 <SantaSleighSvg />
               </div>
-              {FALLING_GIFTS.map((g) => (
+              {FALLING_GIFTS_UP.map((g) => (
+                <span
+                  key={g.id}
+                  className="falling-gift continuous-gift-drop"
+                  style={{
+                    left: g.left,
+                    bottom: g.bottom,
+                    animationDelay: g.delay
+                  }}
+                >
+                  🎁
+                </span>
+              ))}
+            </div>
+          ) : festivePhase === 'santa-down' ? (
+            <div key={`down-${santaCycleKey}`} className="santa-chariot-track">
+              <div className="santa-chariot-sprite santa-ride-down">
+                <SantaSleighSvg />
+              </div>
+              {FALLING_GIFTS_DOWN.map((g) => (
                 <span
                   key={g.id}
                   className="falling-gift continuous-gift-drop"
@@ -406,6 +453,21 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
             </div>
           ) : (
             <div className="glitter-newyear-overlay">
+              <div className="newyear-sparks-ring">
+                {NEW_YEAR_SPARKS.map((sp) => (
+                  <span
+                    key={sp.id}
+                    className="ny-glitter-spark"
+                    style={{
+                      '--tx': sp.tx,
+                      '--ty': sp.ty,
+                      animationDelay: sp.delay
+                    }}
+                  >
+                    ✦
+                  </span>
+                ))}
+              </div>
               <span className="glitter-newyear-text">✨ Happy New Year! ✨</span>
             </div>
           )}
