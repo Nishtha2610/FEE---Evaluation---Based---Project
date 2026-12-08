@@ -10,6 +10,7 @@ import GuestAuthModal from './components/GuestAuthModal';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './components/HomePage';
 import OrderHistoryView from './components/OrderHistoryView';
+import SantaGiftModal from './components/SantaGiftModal';
 import { useMenu } from './context/MenuContext';
 import { useTheme } from './context/ThemeContext';
 import { ToastContainer, toast } from 'react-toastify';
@@ -59,6 +60,13 @@ export default function App() {
 
   // Modal open state (triggered by clicking Crown logo or button)
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  // Santa Gift & Coupons Wallet Modal state
+  const [santaModalState, setSantaModalState] = useState({
+    isOpen: false,
+    mode: 'gift',
+    giftData: null
+  });
 
   // Menu Context consumption (Context API architecture)
   const { 
@@ -491,6 +499,8 @@ export default function App() {
       subtotal: paymentOrder.subtotal || 0,
       gstTax: paymentOrder.gstTax || 0,
       serviceCharge: paymentOrder.serviceCharge || 0,
+      couponCode: paymentOrder.couponCode || '',
+      discountAmount: paymentOrder.discountAmount || 0,
       grandTotal: paymentOrder.grandTotal || 0,
       splitCount: paymentOrder.splitCount || 1,
       paymentMethod: paymentOrder.paymentMethod,
@@ -646,6 +656,16 @@ export default function App() {
         setTableFilterCategory={setTableFilterCategory}
         activeGuest={activeGuest}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
+      />
+
+      {/* Santa Gift & Coupons Modal */}
+      <SantaGiftModal
+        isOpen={santaModalState.isOpen}
+        onClose={() => setSantaModalState((prev) => ({ ...prev, isOpen: false }))}
+        mode={santaModalState.mode}
+        giftData={santaModalState.giftData}
+        activeGuest={activeGuest}
       />
 
       {/* Guest Authentication & Onboarding Modal (Logo click trigger) */}
@@ -673,6 +693,8 @@ export default function App() {
                   setSelectedCategory(cat);
                   setMealSubCategory(sub || 'All');
                 }}
+                onOpenGiftModal={(gift) => setSantaModalState({ isOpen: true, mode: 'gift', giftData: gift })}
+                onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
               />
             } 
           />
@@ -846,6 +868,7 @@ export default function App() {
                   setTableStatus={handleSetTableStatus}
                   onSendToKitchen={handleSendToKitchen}
                   onCompletePayment={handleCompletePayment}
+                  onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
                   activeGuest={activeGuest}
                 />
 

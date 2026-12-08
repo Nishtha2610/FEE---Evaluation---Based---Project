@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   FaCrown, 
@@ -12,9 +12,32 @@ import {
   FaCheckCircle, 
   FaMapMarkerAlt,
   FaShoppingBag,
-  FaTag
+  FaTag,
+  FaGift,
+  FaTicketAlt
 } from 'react-icons/fa';
+import { triggerConfettiBurst } from '../utils/confetti';
+import { claimSantaGiftForUser } from '../utils/giftsAndCoupons';
 import './HomePage.css';
+
+const CHRISTMAS_TARGET_MS = new Date('2026-12-25T00:00:00+05:30').getTime();
+
+function computeCountdown(targetMs) {
+  const diff = Math.max(0, targetMs - Date.now());
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / (1000 * 60)) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+  return { days, hours, minutes, seconds };
+}
+
+const SNOWFLAKES = Array.from({ length: 22 }, (_, idx) => ({
+  id: idx,
+  left: `${(idx * 4.7) % 100}%`,
+  delay: `${(idx * 0.45) % 5}s`,
+  duration: `${4.5 + (idx % 4)}s`,
+  size: `${10 + (idx % 3) * 4}px`
+}));
 
 /**
  * HomePage Component
@@ -28,8 +51,42 @@ import './HomePage.css';
  * - Crown Rewards & Table Club balance banner
  * - Tour & Info on Digital Table Ordering, KDS & Re-Render Audit
  */
-export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategory }) {
+export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategory, onOpenGiftModal, onOpenCouponsModal }) {
   const navigate = useNavigate();
+  const [countdown, setCountdown] = useState(() => computeCountdown(CHRISTMAS_TARGET_MS));
+  // Santa ride (9s) -> Glittery Happy New Year (5s) -> Loop
+  const [festivePhase, setFestivePhase] = useState('santa'); // 'santa' | 'newyear'
+  const [santaCycleKey, setSantaCycleKey] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setCountdown(computeCountdown(CHRISTMAS_TARGET_MS));
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    let phaseTimer;
+    if (festivePhase === 'santa') {
+      phaseTimer = setTimeout(() => {
+        setFestivePhase('newyear');
+      }, 9000);
+    } else {
+      phaseTimer = setTimeout(() => {
+        setSantaCycleKey((k) => k + 1);
+        setFestivePhase('santa');
+      }, 5000);
+    }
+    return () => clearTimeout(phaseTimer);
+  }, [festivePhase]);
+
+  const handleGiftIconClick = () => {
+    triggerConfettiBurst();
+    const { gift } = claimSantaGiftForUser(activeGuest);
+    if (onOpenGiftModal) {
+      onOpenGiftModal(gift);
+    }
+  };
 
   const handleStartOrder = (category = 'All') => {
     if (onSelectCategory) {
@@ -162,6 +219,28 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
       badgeType: 'viral',
       image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&auto=format&fit=crop&q=80',
       desc: 'Loaded thick chocolate shake crowned with crunchy Oreo cookies, whipped cream & warm Nutella.'
+    },
+    {
+      id: 11,
+      name: 'Veg Spring Rolls',
+      category: 'Starters',
+      price: '₹160',
+      rating: 4.7,
+      badge: '🌱 Vegan Crispy',
+      badgeType: 'quick',
+      image: '/images/spring_rolls.png',
+      desc: 'Golden crispy rolls stuffed with spiced Asian julienned veggies, served with sweet chilli dip.'
+    },
+    {
+      id: 12,
+      name: 'Crispy Onion Bhaji',
+      category: 'Starters',
+      price: '₹130',
+      rating: 4.6,
+      badge: '🔥 Street Classic',
+      badgeType: 'chef',
+      image: '/images/crispy_onion_bhaji.png',
+      desc: 'Crunchy spiced gram-flour onion fritters paired with cooling mint-coriander dip & lemon.'
     }
   ];
 
@@ -191,39 +270,133 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
         </div>
       </div>
 
-      {/* 2. PROMOTIONAL HERO BANNER ("NEW DROP" ROYAL AESTHETIC) */}
-      <section className="bk-hero-banner">
+      {/* 2. CLEAN HERO BANNER (Dedicated queens_hero.jpg Showcase + Golden Pill CTAs) */}
+      <section className="queens-clean-hero-section">
+        <div className="queens-hero-image-frame" onClick={() => handleStartOrder('All')} title="Click to Explore Our Digital Menu">
+          <img
+            src="/images/queens_hero.jpg"
+            alt="Queen's Kitchen - More than just food... a royal treat!"
+            className="queens-hero-banner-img"
+          />
+        </div>
+        <div className="queens-hero-cta-strip">
+          <button type="button" className="bk-primary-btn" onClick={() => handleStartOrder('All')}>
+            <FaUtensils /> Explore Digital Menu <FaChevronRight />
+          </button>
+          <button type="button" className="bk-secondary-btn" onClick={handleViewFloorPlan}>
+            Reserve Table Floor Plan <FaChevronRight />
+          </button>
+          <button type="button" className="bk-secondary-btn" onClick={() => onOpenCouponsModal && onOpenCouponsModal()}>
+            <FaTicketAlt /> Coupons &amp; Gifts
+          </button>
+        </div>
+      </section>
+
+      {/* 2B. CHRISTMAS & NEW YEAR OFFERS BANNER (Shifted below Hero Banner with Santa, Snow & Countdown) */}
+      <section className="bk-hero-banner festive-offers-banner">
+        {/* Snowfall Layer */}
+        <div className="snowfall-layer" aria-hidden="true">
+          {SNOWFLAKES.map((flake) => (
+            <span
+              key={flake.id}
+              className="snowflake"
+              style={{
+                left: flake.left,
+                animationDelay: flake.delay,
+                animationDuration: flake.duration,
+                fontSize: flake.size
+              }}
+            >
+              ❄
+            </span>
+          ))}
+        </div>
+
+        {/* Santa & Reindeer Diagonal Ride + 3 Falling Gifts + 5s Glittery Happy New Year Loop */}
+        <div className="santa-stage-overlay" aria-hidden="true">
+          {festivePhase === 'santa' ? (
+            <div key={santaCycleKey} className="santa-chariot-track">
+              <div className="santa-chariot-sprite">
+                <span className="chariot-emoji">🎅🛷🦌🦌✨</span>
+              </div>
+              <span className="falling-gift gift-drop-1">🎁</span>
+              <span className="falling-gift gift-drop-2">🎁</span>
+              <span className="falling-gift gift-drop-3">🎁</span>
+            </div>
+          ) : (
+            <div className="glitter-newyear-overlay">
+              <span className="glitter-newyear-text">✨ Happy New Year! ✨</span>
+            </div>
+          )}
+        </div>
+
         <div className="hero-banner-inner">
           <div className="banner-left-content">
-            <div className="new-drop-tag">
-              <span className="drop-badge">NEW ROYAL DROP</span>
-              <span className="drop-sub">LIMITED TIME FEAST</span>
+            <div className="new-drop-tag festive-tag">
+              <span className="drop-badge">🎄 MERRY CHRISTMAS &amp; NEW YEAR</span>
+              <span className="drop-sub">FESTIVE OFFERS LIVE</span>
             </div>
 
-            <h1 className="banner-headline">
-              MORE <span className="highlight-crunch">CRUNCH</span><br />
-              MORE <span className="highlight-flavor">FLAVOUR</span>
-            </h1>
+            <h2 className="banner-headline">
+              ROYAL <span className="highlight-crunch">FESTIVE</span><br />
+              FEAST <span className="highlight-flavor">OFFERS</span>
+            </h2>
 
-            <p className="banner-description">
-              Step into Queen's Kitchen. Experience live digital table ordering, instant kitchen dispatch, and our legendary handcrafted recipes.
-            </p>
+            {/* Live Countdown Clock till 25th Dec 2026 in Jokerman Font */}
+            <div className="christmas-countdown-box">
+              <span className="countdown-label">Christmas Carnival Live Till 25th Dec 2026:</span>
+              <div className="jokerman-countdown-clock">
+                <div className="cd-unit">
+                  <strong>{String(countdown.days).padStart(2, '0')}</strong>
+                  <span>Days</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <strong>{String(countdown.hours).padStart(2, '0')}</strong>
+                  <span>Hrs</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <strong>{String(countdown.minutes).padStart(2, '0')}</strong>
+                  <span>Min</span>
+                </div>
+                <span className="cd-sep">:</span>
+                <div className="cd-unit">
+                  <strong>{String(countdown.seconds).padStart(2, '0')}</strong>
+                  <span>Sec</span>
+                </div>
+              </div>
+            </div>
 
-            <div className="hero-cta-row">
-              <button type="button" className="bk-primary-btn" onClick={() => handleStartOrder('All')}>
-                <FaUtensils /> Explore Digital Menu
+            {/* Interactive Santa Gift Trigger + Coupons & Gifts Wallet Button */}
+            <div className="santa-gift-cta-row">
+              <button
+                type="button"
+                className="santa-gift-trigger-card"
+                onClick={handleGiftIconClick}
+                aria-label="Open Santa Gift Surprise"
+              >
+                <span className="santa-gift-bounce-icon">
+                  <FaGift size={26} />
+                </span>
+                <span className="santa-gift-caption">See what our dear Santa has for you!</span>
               </button>
-              <button type="button" className="bk-secondary-btn" onClick={handleViewFloorPlan}>
-                Reserve Table Floor Plan <FaChevronRight />
+
+              <button
+                type="button"
+                className="bk-secondary-btn coupons-wallet-btn"
+                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+              >
+                <FaTicketAlt /> Coupons &amp; Gifts
               </button>
             </div>
           </div>
 
           <div className="banner-right-visual">
             <div className="promo-callout-burst">
-              <div className="burst-title">CHEF'S PICK</div>
-              <div className="burst-subtitle">Dal Makhani & Naan Combo</div>
-              <div className="burst-price">Just ₹240</div>
+              <div className="burst-title">SANTA&apos;S PICK</div>
+              <div className="burst-subtitle">Up to 30% OFF &amp; Free Treats</div>
+              <div className="burst-price">Tap 🎁 Gift!</div>
             </div>
 
             <div className="floating-dish-showcase">

@@ -49,6 +49,8 @@ export default function OrderHistoryView({ orderHistory = [], activeGuest }) {
       subtotal: order.subtotal,
       gstTax: order.gstTax,
       serviceCharge: order.serviceCharge,
+      couponCode: order.couponCode || '',
+      discountAmount: order.discountAmount || 0,
       grandTotal: order.grandTotal,
       splitCount: order.splitCount || 1,
       paymentMethod: order.paymentMethod,

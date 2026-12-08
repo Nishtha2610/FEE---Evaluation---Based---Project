@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaShoppingBag, FaTrashAlt, FaUsers, FaPaperPlane, FaCheckCircle, FaUtensils, FaReceipt, FaStar, FaConciergeBell, FaCreditCard, FaFilePdf } from 'react-icons/fa';
+import { FaShoppingBag, FaTrashAlt, FaUsers, FaPaperPlane, FaCheckCircle, FaUtensils, FaReceipt, FaStar, FaConciergeBell, FaCreditCard, FaFilePdf, FaTicketAlt, FaTimesCircle } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import DiningFeedbackModal from './DiningFeedbackModal';
 import PaymentModal from './PaymentModal';
 import { downloadOrderInvoicePdf } from '../utils/invoicePdf';
+import { validateAndCalculateCoupon } from '../utils/giftsAndCoupons';
 
 /**
  * OrderSidebar Component
@@ -24,6 +25,7 @@ export default function OrderSidebar({
   setTableStatus,
   onSendToKitchen,
   onCompletePayment,
+  onOpenCouponsModal,
   activeGuest
 }) {
   const navigate = useNavigate();
@@ -36,6 +38,9 @@ export default function OrderSidebar({
   const [orderSuccess, setOrderSuccess] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
 
   // Reset split count to 1 when table changes
   useEffect(() => {
@@ -53,8 +58,35 @@ export default function OrderSidebar({
   const billedSubtotal = safeBilled.reduce((acc, item) => acc + (Number(item?.price || 0) * Number(item?.quantity || 1)), 0);
   const billedGstTax = Math.round(billedSubtotal * 0.05); // 5% GST
   const billedServiceCharge = billedSubtotal > 0 ? 10 : 0; // ₹10 Service Charge
-  const billedGrandTotal = billedSubtotal + billedGstTax + billedServiceCharge;
+
+  // Re-evaluate applied coupon against current billedSubtotal
+  const couponValidation = appliedCoupon
+    ? validateAndCalculateCoupon(appliedCoupon.code, billedSubtotal)
+    : { valid: false, discountAmount: 0 };
+  const billedDiscount = couponValidation.valid ? couponValidation.discountAmount : 0;
+  const billedGrandTotal = Math.max(0, billedSubtotal + billedGstTax + billedServiceCharge - billedDiscount);
   const billedPerPersonAmount = splitCount > 0 ? (billedGrandTotal / splitCount).toFixed(2) : billedGrandTotal;
+
+  const handleApplyCoupon = () => {
+    setCouponError('');
+    const res = validateAndCalculateCoupon(couponInput, billedSubtotal);
+    if (!res.valid) {
+      setCouponError(res.error);
+      setAppliedCoupon(null);
+      return;
+    }
+    setAppliedCoupon(res.coupon);
+    toast.success(`Offer ${res.coupon.code} applied! Saved ₹${res.discountAmount}`, {
+      icon: '🎟️',
+      autoClose: 2500
+    });
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+  };
 
   const handlePlaceOrder = () => {
     if (cartItems.length === 0) return;
@@ -96,6 +128,8 @@ export default function OrderSidebar({
       subtotal: billedSubtotal,
       gstTax: billedGstTax,
       serviceCharge: billedServiceCharge,
+      couponCode: billedDiscount > 0 && appliedCoupon ? appliedCoupon.code : '',
+      discountAmount: billedDiscount,
       grandTotal: billedGrandTotal,
       splitCount,
       paymentMethod: 'Active Table Bill'
@@ -113,10 +147,14 @@ export default function OrderSidebar({
         subtotal: billedSubtotal,
         gstTax: billedGstTax,
         serviceCharge: billedServiceCharge,
+        couponCode: billedDiscount > 0 && appliedCoupon ? appliedCoupon.code : '',
+        discountAmount: billedDiscount,
         grandTotal: billedGrandTotal,
         splitCount
       });
     }
+    setAppliedCoupon(null);
+    setCouponInput('');
     // Automatically open Feedback popup right after payment!
     setTimeout(() => {
       setIsFeedbackOpen(true);
@@ -348,10 +386,56 @@ export default function OrderSidebar({
                   <span>Service Charge</span>
                   <span>+₹{billedServiceCharge}</span>
                 </div>
+                {billedDiscount > 0 && appliedCoupon && (
+                  <div className="bill-row" style={{ color: '#4ade80', fontWeight: 700 }}>
+                    <span>Offer ({appliedCoupon.code})</span>
+                    <span>-₹{billedDiscount}</span>
+                  </div>
+                )}
                 <div className="bill-divider"></div>
                 <div className="bill-row grand-total">
                   <span>Total Bill Amount</span>
                   <span>₹{billedGrandTotal}</span>
+                </div>
+
+                {/* Coupon & Santa Gift Application Box */}
+                <div className="coupon-apply-box">
+                  <div className="coupon-apply-header">
+                    <span><FaTicketAlt size={12} /> Have a Santa Coupon?</span>
+                    {onOpenCouponsModal && (
+                      <button
+                        type="button"
+                        className="view-coupons-inline-btn"
+                        onClick={onOpenCouponsModal}
+                      >
+                        Coupons &amp; Gifts
+                      </button>
+                    )}
+                  </div>
+                  <div className="coupon-input-row">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                      placeholder="Paste code (e.g. ROYAL10)"
+                      className="text-input coupon-code-input"
+                    />
+                    {appliedCoupon ? (
+                      <button type="button" className="coupon-remove-btn" onClick={handleRemoveCoupon} title="Remove coupon">
+                        <FaTimesCircle />
+                      </button>
+                    ) : (
+                      <button type="button" className="coupon-apply-btn" onClick={handleApplyCoupon}>
+                        Apply
+                      </button>
+                    )}
+                  </div>
+                  {couponError && <small className="coupon-error-text">{couponError}</small>}
+                  {appliedCoupon && billedDiscount > 0 && (
+                    <small className="coupon-success-text">
+                      ✓ {appliedCoupon.title} applied (-₹{billedDiscount})
+                    </small>
+                  )}
                 </div>
 
                 {/* Split Bill Calculator */}

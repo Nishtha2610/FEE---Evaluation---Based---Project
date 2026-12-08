@@ -13,6 +13,8 @@ export function downloadOrderInvoicePdf({
   subtotal = 0,
   gstTax = 0,
   serviceCharge = 10,
+  couponCode = '',
+  discountAmount = 0,
   grandTotal = 0,
   splitCount = 1,
   paymentMethod = 'Pending / Counter',
@@ -146,7 +148,16 @@ export function downloadOrderInvoicePdf({
 
   doc.text('Service Charge:', labelX, y);
   doc.text(`INR ${Number(serviceCharge).toFixed(2)}`, valX, y, { align: 'right' });
-  y += 12;
+  y += 18;
+
+  if (discountAmount > 0) {
+    doc.setTextColor(22, 163, 74);
+    doc.text(`Offer (${couponCode || 'PROMO'}):`, labelX, y);
+    doc.text(`-INR ${Number(discountAmount).toFixed(2)}`, valX, y, { align: 'right' });
+    y += 18;
+    doc.setTextColor(71, 85, 105);
+  }
+  y -= 6;
 
   doc.setDrawColor(245, 158, 11);
   doc.setLineWidth(1.2);

@@ -90,23 +90,24 @@
   color: var(--accent-gold);
 }
 
-/* 2. PROMOTIONAL HERO BANNER ("NEW DROP") */
+/* 2. FESTIVE CHRISTMAS & NEW YEAR OFFERS BANNER (Royal Espresso & Gold) */
 .bk-hero-banner {
-  background: linear-gradient(95deg, rgba(16, 10, 5, 0.92) 0%, rgba(28, 15, 6, 0.72) 52%, rgba(16, 10, 5, 0.38) 100%), url('/images/queens_hero.jpg') center/cover no-repeat;
-  border: 2px solid rgba(245, 158, 11, 0.45);
-  border-radius: 20px;
-  padding: 2.5rem 2rem;
+  background: radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.16), transparent 45%),
+              linear-gradient(135deg, #160c05 0%, #241307 52%, #0f0804 100%);
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  border-radius: 22px;
+  padding: 2.3rem 2rem;
   color: #ffffff;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 15px 35px rgba(67, 20, 7, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
 }
 
 [data-theme="light"] .bk-hero-banner {
-  background: linear-gradient(95deg, rgba(255, 247, 237, 0.94) 0%, rgba(255, 237, 213, 0.80) 52%, rgba(254, 215, 170, 0.45) 100%), url('/images/queens_hero.jpg') center/cover no-repeat;
-  border-color: #fb923c;
-  color: #431407;
-  box-shadow: 0 15px 30px rgba(234, 88, 12, 0.15);
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 58%, #fde68a 100%);
+  border-color: #f59e0b;
+  color: #451a03;
+  box-shadow: 0 15px 30px rgba(217, 119, 6, 0.18);
 }
 
 .hero-banner-inner {
@@ -189,22 +190,22 @@
 .bk-primary-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.6rem;
-  background: linear-gradient(135deg, #ea580c, #c2410c);
-  color: #ffffff;
-  border: none;
-  border-radius: 12px;
+  gap: 0.55rem;
+  padding: 0.85rem 1.75rem;
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #f59e0b 100%);
+  color: #1a0f07;
+  border: 1px solid rgba(254, 240, 138, 0.8);
+  border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.4);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.42);
   transition: all 0.2s ease;
 }
 
 .bk-primary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.55);
+  box-shadow: 0 10px 24px rgba(251, 191, 36, 0.58);
 }
 
 .bk-secondary-btn {
@@ -1173,4 +1174,356 @@
   border-radius: 9999px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+
+/* ==========================================
+   CLEAN HERO BANNER + CHRISTMAS / NEW YEAR OFFERS + SANTA ANIMATIONS
+========================================== */
+
+.queens-clean-hero-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.queens-hero-image-frame {
+  width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2px solid rgba(251, 191, 36, 0.5);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  background: #0d0704;
+}
+
+.queens-hero-banner-img {
+  width: 100%;
+  height: auto;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.queens-hero-image-frame:hover .queens-hero-banner-img {
+  transform: scale(1.012);
+}
+
+.queens-hero-cta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.queens-hero-cta-strip .bk-secondary-btn,
+.coupons-wallet-btn {
+  border-radius: 999px;
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fef3c7;
+}
+
+[data-theme="light"] .queens-hero-cta-strip .bk-secondary-btn,
+[data-theme="light"] .coupons-wallet-btn {
+  color: #78350f;
+  background: rgba(251, 191, 36, 0.22);
+}
+
+/* Snowfall Layer */
+.snowfall-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.snowflake {
+  position: absolute;
+  top: -24px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+  animation-name: snowfallAnim;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfallAnim {
+  0% {
+    transform: translateY(-20px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(420px) translateX(28px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* Santa Diagonal Chariot + 3 Falling Gifts + Glittery Happy New Year */
+.santa-stage-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.santa-chariot-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.santa-chariot-sprite {
+  position: absolute;
+  font-size: 2rem;
+  white-space: nowrap;
+  filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.7));
+  animation: santaDiagonalRide 9s linear forwards;
+}
+
+@keyframes santaDiagonalRide {
+  0% {
+    left: -18%;
+    bottom: 4%;
+    transform: rotate(-16deg) scale(0.95);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    left: 104%;
+    bottom: 80%;
+    transform: rotate(-16deg) scale(1.08);
+    opacity: 0;
+  }
+}
+
+.falling-gift {
+  position: absolute;
+  font-size: 1.55rem;
+  opacity: 0;
+  filter: drop-shadow(0 4px 10px rgba(251, 191, 36, 0.65));
+}
+
+.gift-drop-1 {
+  left: 22%;
+  bottom: 28%;
+  animation: giftDropFall 2.4s ease-in 1.7s forwards;
+}
+
+.gift-drop-2 {
+  left: 50%;
+  bottom: 48%;
+  animation: giftDropFall 2.4s ease-in 4.1s forwards;
+}
+
+.gift-drop-3 {
+  left: 76%;
+  bottom: 66%;
+  animation: giftDropFall 2.4s ease-in 6.3s forwards;
+}
+
+@keyframes giftDropFall {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(230px) rotate(24deg) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.glitter-newyear-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(24, 13, 4, 0.72) 0%, transparent 72%);
+  animation: glitterFadeInOut 5s ease-in-out forwards;
+}
+
+.glitter-newyear-text {
+  font-family: 'Jokerman', 'Henny Penny', 'Cinzel', cursive;
+  font-size: clamp(1.9rem, 4.5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  background: linear-gradient(90deg, #fde047, #ffffff, #fbbf24, #f97316, #fde047);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.9));
+  animation: glitterShimmer 1.4s linear infinite;
+}
+
+@keyframes glitterShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes glitterFadeInOut {
+  0% { opacity: 0; transform: scale(0.92); }
+  15% { opacity: 1; transform: scale(1.02); }
+  85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.95); }
+}
+
+/* Jokerman Live Countdown Clock */
+.christmas-countdown-box {
+  margin: 0.9rem 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  backdrop-filter: blur(6px);
+}
+
+[data-theme="light"] .christmas-countdown-box {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.countdown-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fcd34d;
+  margin-bottom: 0.45rem;
+}
+
+[data-theme="light"] .countdown-label {
+  color: #b45309;
+}
+
+.jokerman-countdown-clock {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  font-family: 'Jokerman', 'Henny Penny', cursive;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 54px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.cd-unit strong {
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: #fde047;
+}
+
+[data-theme="light"] .cd-unit strong {
+  color: #92400e;
+}
+
+.cd-unit span {
+  font-size: 0.68rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="light"] .cd-unit span {
+  color: #78350f;
+}
+
+.cd-sep {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #fbbf24;
+}
+
+/* Interactive Santa Gift Button */
+.santa-gift-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.santa-gift-trigger-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 1.2rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #f59e0b 100%);
+  color: #1a0f07;
+  border: 2px solid #fef08a;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.santa-gift-trigger-card:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(251, 191, 36, 0.65);
+}
+
+.santa-gift-bounce-icon {
+  display: inline-flex;
+  color: #b91c1c;
+  animation: giftBounce 1.6s ease-in-out infinite;
+}
+
+@keyframes giftBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-6deg); }
+}
+
+.santa-gift-caption {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .queens-hero-banner-img {
+    max-height: 280px;
+  }
+
+  .santa-chariot-sprite {
+    font-size: 1.45rem;
+  }
+
+  .cd-unit {
+    min-width: 46px;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .cd-unit strong {
+    font-size: 1.25rem;
+  }
 }

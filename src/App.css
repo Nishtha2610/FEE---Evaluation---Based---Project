@@ -4251,3 +4251,362 @@ html, body {
     width: 96px;
   }
 }
+
+
+/* ==========================================
+   ROYAL ESPRESSO & GOLD THEME REFINEMENT + SANTA MODAL & COUPON BILLING
+========================================== */
+
+/* Refined Header & Primary Buttons matching Logo & Hero Banner */
+.app-header {
+  background: linear-gradient(180deg, #160c06 0%, #1c1008 100%) !important;
+  border-bottom: 1px solid rgba(251, 191, 36, 0.28) !important;
+}
+
+[data-theme="light"] .app-header {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%) !important;
+  border-bottom-color: rgba(217, 119, 6, 0.35) !important;
+}
+
+.tab-btn.active,
+a.tab-btn.active {
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #f59e0b 100%) !important;
+  color: #1a0f07 !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+}
+
+.header-coupons-btn {
+  background: rgba(251, 191, 36, 0.14) !important;
+  border: 1px solid rgba(251, 191, 36, 0.5) !important;
+  color: #fde047 !important;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+[data-theme="light"] .header-coupons-btn {
+  color: #92400e !important;
+}
+
+.add-cart-btn,
+.place-order-btn,
+.auth-submit-btn.primary,
+.feedback-submit-btn,
+.complete-ticket-btn {
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 52%, #f59e0b 100%) !important;
+  color: #1a0f07 !important;
+  border: 1px solid rgba(254, 240, 138, 0.75) !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+}
+
+.add-cart-btn:hover,
+.place-order-btn:hover,
+.auth-submit-btn.primary:hover,
+.feedback-submit-btn:hover,
+.complete-ticket-btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(251, 191, 36, 0.5);
+}
+
+/* Santa Gift & Coupons Modal */
+.santa-modal-card {
+  position: relative;
+  width: min(520px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: linear-gradient(160deg, #1b0f07 0%, #110904 100%);
+  border: 2px solid rgba(251, 191, 36, 0.55);
+  border-radius: 22px;
+  padding: 1.6rem;
+  color: #fef3c7;
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="light"] .santa-modal-card {
+  background: linear-gradient(160deg, #fffbeb 0%, #fef3c7 100%);
+  color: #451a03;
+}
+
+.santa-modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-bottom: 1.2rem;
+  padding-right: 1.6rem;
+}
+
+.santa-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.santa-tab-btn.active {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1a0f07;
+  border-color: #fef08a;
+}
+
+.santa-gift-reveal-body {
+  text-align: center;
+}
+
+.santa-gift-badge-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.santa-gift-emoji {
+  font-size: 1.4rem;
+}
+
+.santa-gift-pill {
+  font-weight: 900;
+  color: #fbbf24;
+  letter-spacing: 0.06em;
+}
+
+[data-theme="light"] .santa-gift-pill {
+  color: #b45309;
+}
+
+.santa-gift-heading {
+  font-size: 1.25rem;
+  margin-bottom: 0.35rem;
+}
+
+.santa-gift-title-highlight {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #fde047;
+  margin-bottom: 0.35rem;
+}
+
+[data-theme="light"] .santa-gift-title-highlight {
+  color: #b45309;
+}
+
+.santa-gift-recipient {
+  font-size: 0.84rem;
+  opacity: 0.85;
+  margin-bottom: 1rem;
+}
+
+.santa-coupon-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1.5px dashed rgba(251, 191, 36, 0.65);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+[data-theme="light"] .santa-coupon-code-box {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.coupon-box-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.coupon-code-value {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #fde047;
+}
+
+[data-theme="light"] .coupon-code-value {
+  color: #92400e;
+}
+
+.copy-coupon-btn {
+  padding: 0.6rem 1rem !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap;
+}
+
+.santa-tnc-box {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-size: 0.8rem;
+}
+
+[data-theme="light"] .santa-tnc-box {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.santa-tnc-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 800;
+  color: #fbbf24;
+  margin-bottom: 0.45rem;
+}
+
+[data-theme="light"] .santa-tnc-header {
+  color: #b45309;
+}
+
+.santa-tnc-box ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.santa-empty-wallet {
+  text-align: center;
+  padding: 1.4rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.santa-empty-icon {
+  color: #fbbf24;
+}
+
+.wallet-sub {
+  font-size: 0.82rem;
+  opacity: 0.82;
+  margin-bottom: 0.85rem;
+}
+
+.wallet-coupons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.wallet-coupon-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 14px;
+  padding: 0.85rem;
+}
+
+.wallet-coupon-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.wallet-coupon-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fbbf24;
+  margin-bottom: 2px;
+}
+
+/* OrderSidebar Coupon Apply Box */
+.coupon-apply-box {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px dashed rgba(251, 191, 36, 0.45);
+}
+
+.coupon-apply-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.view-coupons-inline-btn {
+  background: none;
+  border: none;
+  color: #fbbf24;
+  font-weight: 800;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.coupon-input-row {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.coupon-code-input {
+  flex: 1;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.coupon-apply-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #1a0f07;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.coupon-remove-btn {
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  cursor: pointer;
+}
+
+.coupon-error-text {
+  display: block;
+  color: #f87171;
+  font-size: 0.74rem;
+  margin-top: 0.35rem;
+}
+
+.coupon-success-text {
+  display: block;
+  color: #4ade80;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}

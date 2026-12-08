@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { FaCrown, FaUtensils, FaConciergeBell, FaThLarge, FaUserCheck, FaUserCircle, FaHistory } from 'react-icons/fa';
+import { FaCrown, FaUtensils, FaConciergeBell, FaThLarge, FaUserCheck, FaUserCircle, FaHistory, FaGift } from 'react-icons/fa';
 import { FiActivity, FiLayers, FiUsers } from 'react-icons/fi';
 import ThemeToggle from './ThemeToggle';
 
@@ -22,7 +22,8 @@ export default function Header({
   tableFilterCategory,
   setTableFilterCategory,
   activeGuest,
-  onOpenAuthModal
+  onOpenAuthModal,
+  onOpenCouponsModal
 }) {
   // Filter visible tables in selector based on selected table category filter
   const visibleTables = tablesList.filter(t => {
@@ -139,6 +140,18 @@ export default function Header({
       <div className="header-controls">
         {/* Dark / Light Mode Toggle */}
         <ThemeToggle />
+
+        {/* Coupons & Gifts Button */}
+        {onOpenCouponsModal && (
+          <button
+            type="button"
+            className="toggle-btn header-coupons-btn"
+            onClick={onOpenCouponsModal}
+            title="View your won Santa Gifts & Coupons"
+          >
+            <FaGift size={14} /> Coupons &amp; Gifts
+          </button>
+        )}
 
         {/* Table Type Category Filter & Selector */}
         <div className="control-group">
