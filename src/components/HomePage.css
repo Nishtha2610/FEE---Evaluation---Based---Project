@@ -1206,9 +1206,6 @@
 .queens-hero-banner-img {
   width: 100%;
   height: auto;
-  max-height: 430px;
-  object-fit: cover;
-  object-position: center 62%;
   display: block;
   image-rendering: -webkit-optimize-contrast;
   transition: transform 0.35s ease;

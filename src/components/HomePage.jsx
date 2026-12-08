@@ -32,14 +32,20 @@ function computeCountdown(targetMs) {
   return { days, hours, minutes, seconds };
 }
 
-const SNOWFLAKES = Array.from({ length: 65 }, (_, idx) => ({
-  id: idx,
-  left: `${(idx * 1.54 + (idx % 5) * 0.7) % 100}%`,
-  delay: `${(idx * 0.23) % 6}s`,
-  duration: `${4.5 + (idx % 6) * 0.85}s`,
-  size: `${11 + (idx % 4) * 3}px`,
-  glyph: idx % 3 === 0 ? '❄' : idx % 3 === 1 ? '❅' : '❆'
-}));
+const SNOWFLAKES = Array.from({ length: 95 }, (_, idx) => {
+  // Extra density in center and right half (35% - 98%) while keeping full banner covered
+  const leftPos = idx < 45
+    ? `${(idx * 2.25) % 100}%`
+    : `${34 + ((idx * 3.7) % 64)}%`;
+  return {
+    id: idx,
+    left: leftPos,
+    delay: `${(idx * 0.19) % 6}s`,
+    duration: `${4.2 + (idx % 6) * 0.85}s`,
+    size: `${11 + (idx % 4) * 3}px`,
+    glyph: idx % 3 === 0 ? '❄' : idx % 3 === 1 ? '❅' : '❆'
+  };
+});
 
 const FAIRY_BULB_COLORS = ['bulb-gold', 'bulb-red', 'bulb-green', 'bulb-blue'];
 const FAIRY_BULBS = Array.from({ length: 30 }, (_, idx) => ({
