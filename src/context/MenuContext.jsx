@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 import { BASE_MENU_ITEMS, FULL_200_MENU_ITEMS, INITIAL_CATEGORIES } from '../data/menuData';
 
 /**
@@ -11,12 +11,21 @@ import { BASE_MENU_ITEMS, FULL_200_MENU_ITEMS, INITIAL_CATEGORIES } from '../dat
 const MenuContext = createContext();
 
 export function MenuProvider({ children }) {
-  const [itemCount, setItemCount] = useState(200); // 200 items default (50 Starters, 75 Main Course, 40 Desserts, 35 Beverages)
+  const [itemCount, setItemCount] = useState(199); // 199 items default
   const [renderMode, setRenderMode] = useState('naive'); // 'naive' vs 'optimized'
+
+  // Preload unique menu images once into browser cache to prevent tab-switch lag
+  useEffect(() => {
+    const uniqueUrls = Array.from(new Set(FULL_200_MENU_ITEMS.map((i) => i.image).filter(Boolean)));
+    uniqueUrls.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, []);
 
   // Memoized dataset selection adhering to itemCount toggle
   const currentDataset = useMemo(() => {
-    return itemCount === 200 ? FULL_200_MENU_ITEMS : BASE_MENU_ITEMS;
+    return itemCount >= 199 ? FULL_200_MENU_ITEMS : BASE_MENU_ITEMS;
   }, [itemCount]);
 
   const value = {

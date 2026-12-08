@@ -13,7 +13,8 @@ function MenuCard({
   onRemoveFromCart, 
   renderMode,
   isFavorite = false,
-  onToggleFavorite
+  onToggleFavorite,
+  eagerLoad = false
 }) {
   // Track render counts for this individual card instance using useRef
   const renderCountRef = useRef(0);
@@ -42,7 +43,8 @@ function MenuCard({
           src={item.image} 
           alt={item.name} 
           className="card-image" 
-          loading="lazy" 
+          loading={eagerLoad ? 'eager' : 'lazy'}
+          decoding="async"
           onError={(e) => {
             if (e.currentTarget.dataset.fallbackApplied) return;
             e.currentTarget.dataset.fallbackApplied = 'true';

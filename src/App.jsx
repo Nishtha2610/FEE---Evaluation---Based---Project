@@ -289,9 +289,11 @@ export default function App() {
       kitchenTickets,
       deliveredTickets,
       tableStatuses,
+      tableServedItems,
+      tableBilledHistory,
       orderHistory
     });
-  }, [activeGuest, safeFavorites, orderHistory, tableCarts, kitchenTickets, deliveredTickets, tableStatuses]);
+  }, [activeGuest, safeFavorites, orderHistory, tableCarts, kitchenTickets, deliveredTickets, tableStatuses, tableServedItems, tableBilledHistory]);
 
   // Listen for live cross-tab BroadcastChannel updates
   useEffect(() => {
@@ -299,6 +301,9 @@ export default function App() {
       if (msg.type === 'ACCOUNT_STATE_SYNC' && msg.payload) {
         if (Array.isArray(msg.payload.kitchenTickets)) setKitchenTickets(msg.payload.kitchenTickets);
         if (Array.isArray(msg.payload.deliveredTickets)) setDeliveredTickets(msg.payload.deliveredTickets);
+        if (msg.payload.tableStatuses) setTableStatuses(msg.payload.tableStatuses);
+        if (msg.payload.tableServedItems) setTableServedItems(msg.payload.tableServedItems);
+        if (msg.payload.tableBilledHistory) setTableBilledHistory(msg.payload.tableBilledHistory);
       }
     });
   }, []);
@@ -707,134 +712,179 @@ export default function App() {
                 activeGuest={activeGuest} 
                 onOpenAuthModal={() => setIsAuthModalOpen(true)}
               >
-                <div className="menu-section">
-                  {/* Mode Alert Banner */}
-                  <div className={`audit-mode-banner ${renderMode}`}>
-                    <FiAlertCircle size={18} />
-                    <span>
-                      {renderMode === 'naive' 
-                        ? `Naive Mode Active: Updating any item quantity causes all ${filteredMenuItems.length} displayed menu cards to re-render!` 
-                        : `Optimized Composition Mode Active: useCallback & React.memo isolate re-renders strictly to updated cards!`}
-                    </span>
-                  </div>
-
-                  {/* Filters & Search Toolbar */}
-                  <div className="toolbar">
-                    <div className="search-bar">
-                      <FiSearch size={18} className="search-icon" />
-                      <input 
-                        type="text" 
-                        placeholder="Search menu items by name..." 
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                      />
-                      {searchQuery && (
-                        <button
-                          type="button"
-                          className="search-clear-btn"
-                          onClick={() => setSearchQuery('')}
-                          aria-label="Clear search"
-                          title="Clear search"
-                        >
-                          <FiX size={16} />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Category Toolbar & Meal Courses */}
-                    <div className="category-toolbar-wrap">
-                      <div className="category-pills">
-                        <button
-                          type="button"
-                          className={`cat-pill ${selectedCategory === 'All' ? 'active' : ''}`}
-                          onClick={() => setSelectedCategory('All')}
-                        >
-                          All Items ({fullDataset.length})
-                        </button>
-
-                        <button
-                          type="button"
-                          className={`cat-pill meal-pill ${selectedCategory === 'Meal' ? 'active' : ''}`}
-                          onClick={() => {
-                            setSelectedCategory('Meal');
-                          }}
-                          title="View Meals (50 Starters, 75 Main Course, 40 Desserts, 35 Beverages)"
-                        >
-                          🍽️ Meal
-                        </button>
-
-                        <button
-                          type="button"
-                          className={`cat-pill fav-pill ${selectedCategory === 'Favourites' ? 'active' : ''}`}
-                          onClick={() => setSelectedCategory('Favourites')}
-                          title="View your saved favourite dishes"
-                        >
-                          ❤️ Favourites ({safeFavorites.length})
-                        </button>
+                <div className="menu-page-flow">
+                  <div className="menu-top-split">
+                    <div className="menu-top-left">
+                      {/* Mode Alert Banner */}
+                      <div className={`audit-mode-banner ${renderMode}`}>
+                        <FiAlertCircle size={18} />
+                        <span>
+                          {renderMode === 'naive' 
+                            ? `Naive Mode Active: Updating any item quantity causes all ${filteredMenuItems.length} displayed menu cards to re-render!` 
+                            : `Optimized Composition Mode Active: useCallback & React.memo isolate re-renders strictly to updated cards!`}
+                        </span>
                       </div>
 
-                      {/* Course Selection under Meal: 50 Starters, 75 Main Course, 40 Desserts, 35 Beverages */}
-                      {selectedCategory === 'Meal' && (
-                        <div className="meal-subcategories-bar">
-                          <span className="subcat-label">Courses:</span>
-                          {[
-                            { key: 'All', label: 'All Meals', count: 200 },
-                            { key: 'Starters', label: 'Starters', count: 50 },
-                            { key: 'Main Course', label: 'Main Course', count: 75 },
-                            { key: 'Desserts', label: 'Desserts', count: 40 },
-                            { key: 'Beverages', label: 'Beverages', count: 35 }
-                          ].map(course => (
+                      {/* Filters & Search Toolbar */}
+                      <div className="toolbar">
+                        <div className="search-bar">
+                          <FiSearch size={18} className="search-icon" />
+                          <input 
+                            type="text" 
+                            placeholder="Search menu items by name..." 
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                          />
+                          {searchQuery && (
                             <button
-                              key={course.key}
                               type="button"
-                              className={`subcat-pill ${mealSubCategory === course.key ? 'active' : ''}`}
-                              onClick={() => setMealSubCategory(course.key)}
+                              className="search-clear-btn"
+                              onClick={() => setSearchQuery('')}
+                              aria-label="Clear search"
+                              title="Clear search"
                             >
-                              {course.label} ({course.count})
+                              <FiX size={16} />
                             </button>
-                          ))}
+                          )}
+                        </div>
+
+                        {/* Category Toolbar & Meal Courses */}
+                        <div className="category-toolbar-wrap">
+                          <div className="category-pills">
+                            <button
+                              type="button"
+                              className={`cat-pill ${selectedCategory === 'All' ? 'active' : ''}`}
+                              onClick={() => setSelectedCategory('All')}
+                            >
+                              All Items ({fullDataset.length})
+                            </button>
+
+                            <button
+                              type="button"
+                              className={`cat-pill meal-pill ${selectedCategory === 'Meal' ? 'active' : ''}`}
+                              onClick={() => {
+                                setSelectedCategory('Meal');
+                              }}
+                              title="View Meals (49 Starters, 75 Main Course, 40 Desserts, 35 Beverages)"
+                            >
+                              🍽️ Meal
+                            </button>
+
+                            <button
+                              type="button"
+                              className={`cat-pill fav-pill ${selectedCategory === 'Favourites' ? 'active' : ''}`}
+                              onClick={() => setSelectedCategory('Favourites')}
+                              title="View your saved favourite dishes"
+                            >
+                              ❤️ Favourites ({safeFavorites.length})
+                            </button>
+                          </div>
+
+                          {/* Course Selection under Meal */}
+                          {selectedCategory === 'Meal' && (
+                            <div className="meal-subcategories-bar">
+                              <span className="subcat-label">Courses:</span>
+                              {[
+                                { key: 'All', label: 'All Meals', count: 199 },
+                                { key: 'Starters', label: 'Starters', count: 49 },
+                                { key: 'Main Course', label: 'Main Course', count: 75 },
+                                { key: 'Desserts', label: 'Desserts', count: 40 },
+                                { key: 'Beverages', label: 'Beverages', count: 35 }
+                              ].map(course => (
+                                <button
+                                  key={course.key}
+                                  type="button"
+                                  className={`subcat-pill ${mealSubCategory === course.key ? 'active' : ''}`}
+                                  onClick={() => setMealSubCategory(course.key)}
+                                >
+                                  {course.label} ({course.count})
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Dietary Filter */}
+                        <div className="dietary-filter">
+                          <FiFilter size={16} />
+                          <select value={dietaryFilter} onChange={(e) => setDietaryFilter(e.target.value)}>
+                            <option value="All">All Diets</option>
+                            <option value="Veg">Vegetarian</option>
+                            <option value="Non-Veg">Non-Vegetarian</option>
+                            <option value="Vegan">Vegan</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* First 2 Rows of Menu Cards (6 items, 3 per row) beside Running Order */}
+                      {filteredMenuItems.length === 0 ? (
+                        <div className="empty-menu-state">
+                          {selectedCategory === 'Favourites' ? (
+                            <>
+                              <div className="empty-heart-circle">
+                                <FaHeart size={36} color="#ef4444" />
+                              </div>
+                              <h3>No Favourites Added Yet!</h3>
+                              <p>Click the ❤️ heart icon on any dish card to add it to your personal favorites.</p>
+                              <button className="bk-primary-btn" onClick={() => setSelectedCategory('All')}>
+                                Browse All Dishes
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <p>No dishes found matching your current search or filters.</p>
+                              <button className="bk-secondary-btn" onClick={() => { setSearchQuery(''); setDietaryFilter('All'); setSelectedCategory('All'); }}>
+                                Reset Filters
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="menu-grid menu-grid-top">
+                          {filteredMenuItems.slice(0, 6).map((item, idx) => {
+                            const cartItem = currentCart.find(i => i.id === item.id);
+                            const qty = cartItem ? cartItem.quantity : 0;
+
+                            return (
+                              <MenuCard 
+                                key={item.id}
+                                item={item}
+                                quantityInCart={qty}
+                                onAddToCart={handleAddToCart}
+                                onRemoveFromCart={handleRemoveFromCart}
+                                renderMode={renderMode}
+                                isFavorite={safeFavorites.includes(item.id)}
+                                onToggleFavorite={handleToggleFavorite}
+                                eagerLoad={idx < 16}
+                              />
+                            );
+                          })}
                         </div>
                       )}
                     </div>
 
-                    {/* Dietary Filter */}
-                    <div className="dietary-filter">
-                      <FiFilter size={16} />
-                      <select value={dietaryFilter} onChange={(e) => setDietaryFilter(e.target.value)}>
-                        <option value="All">All Diets</option>
-                        <option value="Veg">Vegetarian</option>
-                        <option value="Non-Veg">Non-Vegetarian</option>
-                        <option value="Vegan">Vegan</option>
-                      </select>
-                    </div>
+                    {/* Sidebar Running Order & Bill (Matches height up to Row 2) */}
+                    <OrderSidebar 
+                      cartItems={currentCart}
+                      servedItems={currentServedItems}
+                      billedHistory={currentBilledHistory}
+                      onAddToCart={handleAddToCart}
+                      onRemoveFromCart={handleRemoveFromCart}
+                      onClearTable={handleClearTable}
+                      selectedTableInfo={selectedTableInfo}
+                      tableStatus={currentTableStatus}
+                      setTableStatus={handleSetTableStatus}
+                      onSendToKitchen={handleSendToKitchen}
+                      onCompletePayment={handleCompletePayment}
+                      onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
+                      activeGuest={activeGuest}
+                    />
                   </div>
 
-                  {/* Menu Cards Grid */}
-                  <div className="menu-grid">
-                    {filteredMenuItems.length === 0 ? (
-                      <div className="empty-menu-state">
-                        {selectedCategory === 'Favourites' ? (
-                          <>
-                            <div className="empty-heart-circle">
-                              <FaHeart size={36} color="#ef4444" />
-                            </div>
-                            <h3>No Favourites Added Yet!</h3>
-                            <p>Click the ❤️ heart icon on any dish card to add it to your personal favorites.</p>
-                            <button className="bk-primary-btn" onClick={() => setSelectedCategory('All')}>
-                              Browse All Dishes
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <p>No dishes found matching your current search or filters.</p>
-                            <button className="bk-secondary-btn" onClick={() => { setSearchQuery(''); setDietaryFilter('All'); setSelectedCategory('All'); }}>
-                              Reset Filters
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      filteredMenuItems.map(item => {
+                  {/* Row 3 Onward: Full-Width 4-Column Menu Grid */}
+                  {filteredMenuItems.length > 6 && (
+                    <div className="menu-grid menu-grid-bottom">
+                      {filteredMenuItems.slice(6).map((item, idx) => {
                         const cartItem = currentCart.find(i => i.id === item.id);
                         const qty = cartItem ? cartItem.quantity : 0;
 
@@ -848,29 +898,13 @@ export default function App() {
                             renderMode={renderMode}
                             isFavorite={safeFavorites.includes(item.id)}
                             onToggleFavorite={handleToggleFavorite}
+                            eagerLoad={idx < 12}
                           />
                         );
-                      })
-                    )}
-                  </div>
+                      })}
+                    </div>
+                  )}
                 </div>
-
-                {/* Sidebar Running Order & Bill */}
-                <OrderSidebar 
-                  cartItems={currentCart}
-                  servedItems={currentServedItems}
-                  billedHistory={currentBilledHistory}
-                  onAddToCart={handleAddToCart}
-                  onRemoveFromCart={handleRemoveFromCart}
-                  onClearTable={handleClearTable}
-                  selectedTableInfo={selectedTableInfo}
-                  tableStatus={currentTableStatus}
-                  setTableStatus={handleSetTableStatus}
-                  onSendToKitchen={handleSendToKitchen}
-                  onCompletePayment={handleCompletePayment}
-                  onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
-                  activeGuest={activeGuest}
-                />
 
                 {/* Floating Mobile Order Bar (Sticky trigger for phones & tablets) */}
                 {currentCart.length > 0 && (

@@ -2093,16 +2093,6 @@ export const FULL_200_MENU_ITEMS = [
     "dietary": "Veg",
     "rating": 4.6,
     "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80"
-  },
-  {
-    "id": 200,
-    "name": "Amritsari Machhi Fry Bites",
-    "category": "Starters",
-    "price": 310,
-    "servingQty": "6 Pcs",
-    "dietary": "Non-Veg",
-    "rating": 4.9,
-    "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=600&auto=format&fit=crop&q=80"
   }
 ];
 

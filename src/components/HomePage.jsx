@@ -21,7 +21,7 @@ import { claimSantaGiftForUser } from '../utils/giftsAndCoupons';
 import SantaSleighSvg from './SantaSleighSvg';
 import './HomePage.css';
 
-const CHRISTMAS_TARGET_MS = new Date('2026-12-25T00:00:00+05:30').getTime();
+const CHRISTMAS_TARGET_MS = new Date('2027-01-01T00:00:00+05:30').getTime();
 
 function computeCountdown(targetMs) {
   const diff = Math.max(0, targetMs - Date.now());
@@ -474,9 +474,9 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
               FEAST <span className="highlight-flavor">OFFERS</span>
             </h2>
 
-            {/* Live Countdown Clock till 25th Dec 2026 in Jokerman Font */}
+            {/* Live Countdown Clock till 1st Jan 2027 in Jokerman Font */}
             <div className="christmas-countdown-box">
-              <span className="countdown-label">Christmas Carnival Live Till 25th Dec 2026:</span>
+              <span className="countdown-label">Christmas Carnival Live Till 1st Jan 2027:</span>
               <div className="jokerman-countdown-clock">
                 <div className="cd-unit">
                   <strong>{String(countdown.days).padStart(2, '0')}</strong>

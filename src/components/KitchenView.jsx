@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   FaConciergeBell,
   FaCheckCircle,
@@ -60,6 +60,7 @@ export default function KitchenView({
   const safeTickets = Array.isArray(kitchenTickets) ? kitchenTickets : [];
   const safeDelivered = Array.isArray(deliveredTickets) ? deliveredTickets : [];
   const [now, setNow] = useState(() => Date.now());
+  const autoServedIdsRef = useRef(new Set());
 
   // Real-time 1-second clock for live prep countdown & transparency clock
   useEffect(() => {
@@ -68,6 +69,23 @@ export default function KitchenView({
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // Automatically mark tickets as Served when all dishes finish prep time
+  useEffect(() => {
+    if (!onMarkTicketDone || safeTickets.length === 0) return;
+    safeTickets.forEach((ticket) => {
+      if (autoServedIdsRef.current.has(ticket.id)) return;
+      const placedTs = ticket.placedAt || now;
+      const elapsedSec = Math.max(0, Math.floor((now - placedTs) / 1000));
+      const allReady = (ticket.items || []).length > 0 &&
+        ticket.items.every((item) => elapsedSec >= getDishPrepSeconds(item));
+
+      if (allReady) {
+        autoServedIdsRef.current.add(ticket.id);
+        onMarkTicketDone(ticket.id);
+      }
+    });
+  }, [now, safeTickets, onMarkTicketDone]);
 
   const handleDownloadTicketPdf = (ticket) => {
     const items = Array.isArray(ticket.items) ? ticket.items : [];

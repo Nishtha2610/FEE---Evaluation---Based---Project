@@ -12,10 +12,10 @@ export const SANTA_GIFT_CATALOG = [
     type: 'percent',
     value: 5,
     minOrder: 0,
-    validTill: '31st Dec 2026',
+    validTill: '1st Jan 2027',
     terms: [
       'Redeemable on ANY order amount (no minimum order required).',
-      'Valid for dine-in table orders till 31st Dec 2026.',
+      'Valid for dine-in table orders till 1st Jan 2027.',
       'Only one promotional coupon can be applied per table bill.'
     ]
   },
@@ -28,10 +28,10 @@ export const SANTA_GIFT_CATALOG = [
     type: 'percent',
     value: 10,
     minOrder: 500,
-    validTill: '31st Dec 2026',
+    validTill: '1st Jan 2027',
     terms: [
       'Valid on orders of ₹500 and above (excluding GST & service charge).',
-      'Valid till 31st Dec 2026 across all cuisines.',
+      'Valid till 1st Jan 2027 across all cuisines.',
       'Cannot be clubbed with another discount coupon.'
     ]
   },
@@ -44,10 +44,10 @@ export const SANTA_GIFT_CATALOG = [
     type: 'percent',
     value: 25,
     minOrder: 500,
-    validTill: '31st Dec 2026',
+    validTill: '1st Jan 2027',
     terms: [
       'Valid on orders of ₹500 and above.',
-      'Valid till 31st Dec 2026 for registered Queen’s Kitchen guests.',
+      'Valid till 1st Jan 2027 for registered Queen’s Kitchen guests.',
       'Redeemable once per table billing cycle.'
     ]
   },
@@ -59,11 +59,11 @@ export const SANTA_GIFT_CATALOG = [
     emoji: '👑',
     type: 'percent',
     value: 30,
-    minOrder: 500,
-    validTill: '31st Dec 2026',
+    minOrder: 5000,
+    validTill: '1st Jan 2027',
     terms: [
-      'Valid on orders of ₹500 and above.',
-      'Valid till 31st Dec 2026 for dine-in orders.',
+      'Valid on orders of ₹5,000 and above.',
+      'Valid till 1st Jan 2027 for dine-in orders.',
       'Apply coupon code at billing before completing payment.'
     ]
   },
@@ -76,11 +76,11 @@ export const SANTA_GIFT_CATALOG = [
     type: 'flat',
     value: 150,
     minOrder: 1000,
-    validTill: '31st Dec 2026',
+    validTill: '1st Jan 2027',
     terms: [
       'T&C Applies: Valid on orders of ₹1,000 and above.',
       'Grants up to ₹150 instant dessert credit on your table bill.',
-      'Valid till 31st Dec 2026.'
+      'Valid till 1st Jan 2027.'
     ]
   },
   {
@@ -92,11 +92,11 @@ export const SANTA_GIFT_CATALOG = [
     type: 'flat',
     value: 300,
     minOrder: 4500,
-    validTill: '31st Dec 2026',
+    validTill: '1st Jan 2027',
     terms: [
       'T&C Applies: Valid on grand orders of ₹4,500 and above.',
       'Grants up to ₹300 instant beverage credit on your table bill.',
-      'Valid till 31st Dec 2026.'
+      'Valid till 1st Jan 2027.'
     ]
   }
 ];

@@ -4687,3 +4687,110 @@ a.tab-btn:hover {
   background: rgba(251, 191, 36, 0.32) !important;
   color: #451a03 !important;
 }
+
+
+/* ==========================================
+   MENU 2-ROW + 4-PER-ROW LAYOUT & ROYAL GOLD OVERRIDES (NO OLD BLUE)
+========================================== */
+
+.menu-page-flow {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.menu-top-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 1.5rem;
+  align-items: stretch;
+  width: 100%;
+}
+
+.menu-top-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-width: 0;
+}
+
+.menu-top-split .order-sidebar {
+  position: static !important;
+  height: 100% !important;
+  max-height: none !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-grid.menu-grid-top {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1.25rem;
+}
+
+.menu-grid.menu-grid-bottom {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+/* Remove all old blue pills/prices in Menu & Order sections */
+.cat-pill.active,
+.subcat-pill.active,
+.toggle-btn.active-benchmark,
+.mobile-floating-order-bar {
+  background: linear-gradient(135deg, #fde047 0%, #fbbf24 55%, #f59e0b 100%) !important;
+  color: #1a0f07 !important;
+  border-color: rgba(254, 240, 138, 0.85) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35) !important;
+}
+
+.item-price,
+.ticket-table {
+  color: #fbbf24 !important;
+}
+
+[data-theme="light"] .item-price,
+[data-theme="light"] .ticket-table {
+  color: #b45309 !important;
+}
+
+.qty-btn:hover,
+.split-counter button:hover {
+  background: rgba(251, 191, 36, 0.22) !important;
+  border-color: #fbbf24 !important;
+  color: #fde047 !important;
+}
+
+[data-theme="light"] .qty-btn:hover,
+[data-theme="light"] .split-counter button:hover {
+  color: #78350f !important;
+}
+
+.search-bar input:focus,
+.dietary-filter select:focus,
+.text-input:focus {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.25) !important;
+}
+
+@media (max-width: 1100px) {
+  .menu-top-split {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-grid.menu-grid-top,
+  .menu-grid.menu-grid-bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .menu-grid.menu-grid-top,
+  .menu-grid.menu-grid-bottom {
+    grid-template-columns: 1fr !important;
+  }
+}
