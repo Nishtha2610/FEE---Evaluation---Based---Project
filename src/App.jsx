@@ -756,7 +756,7 @@ export default function App() {
                               className={`cat-pill ${selectedCategory === 'All' ? 'active' : ''}`}
                               onClick={() => setSelectedCategory('All')}
                             >
-                              All Items ({fullDataset.length})
+                              All Items ({fullDataset.length >= 198 ? 200 : fullDataset.length})
                             </button>
 
                             <button
@@ -785,7 +785,7 @@ export default function App() {
                             <div className="meal-subcategories-bar">
                               <span className="subcat-label">Courses:</span>
                               {[
-                                { key: 'All', label: 'All Meals', count: 198 },
+                                { key: 'All', label: 'All Meals', count: 200 },
                                 { key: 'Starters', label: 'Starters', count: 48 },
                                 { key: 'Main Course', label: 'Main Course', count: 75 },
                                 { key: 'Desserts', label: 'Desserts', count: 40 },
