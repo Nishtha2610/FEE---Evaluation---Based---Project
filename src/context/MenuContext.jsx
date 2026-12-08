@@ -11,21 +11,26 @@ import { BASE_MENU_ITEMS, FULL_200_MENU_ITEMS, INITIAL_CATEGORIES } from '../dat
 const MenuContext = createContext();
 
 export function MenuProvider({ children }) {
-  const [itemCount, setItemCount] = useState(199); // 199 items default
+  const [itemCount, setItemCount] = useState(198); // 198 items default (6 top + 192 bottom = exact 4-col rows)
   const [renderMode, setRenderMode] = useState('naive'); // 'naive' vs 'optimized'
 
-  // Preload unique menu images once into browser cache to prevent tab-switch lag
+  // Preload unique menu images gently after initial paint to avoid main-thread/network lag
   useEffect(() => {
-    const uniqueUrls = Array.from(new Set(FULL_200_MENU_ITEMS.map((i) => i.image).filter(Boolean)));
-    uniqueUrls.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+    const timer = setTimeout(() => {
+      const uniqueUrls = Array.from(new Set(FULL_200_MENU_ITEMS.map((i) => i.image).filter(Boolean)));
+      uniqueUrls.forEach((src, i) => {
+        setTimeout(() => {
+          const img = new Image();
+          img.src = src;
+        }, i * 35);
+      });
+    }, 1000);
+    return () => clearTimeout(timer);
   }, []);
 
   // Memoized dataset selection adhering to itemCount toggle
   const currentDataset = useMemo(() => {
-    return itemCount >= 199 ? FULL_200_MENU_ITEMS : BASE_MENU_ITEMS;
+    return itemCount >= 198 ? FULL_200_MENU_ITEMS : BASE_MENU_ITEMS;
   }, [itemCount]);
 
   const value = {

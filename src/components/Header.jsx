@@ -182,13 +182,13 @@ export default function Header({
           </select>
         </div>
 
-        {/* Dataset Size Toggle (9 items vs 199 items) */}
+        {/* Dataset Size Toggle (9 items vs 198 items) */}
         <div className="control-group">
           <label><FiLayers size={15} /> Dataset:</label>
           <button 
-            className={`toggle-btn ${itemCount >= 199 ? 'active-benchmark' : ''}`}
-            onClick={() => setItemCount(itemCount === 9 ? 199 : 9)}
-            title="Toggle dataset size between 9 items and 199 items for re-render testing"
+            className={`toggle-btn ${itemCount >= 198 ? 'active-benchmark' : ''}`}
+            onClick={() => setItemCount(itemCount === 9 ? 198 : 9)}
+            title="Toggle dataset size between 9 items and 198 items for re-render testing"
           >
             {itemCount} Items
           </button>

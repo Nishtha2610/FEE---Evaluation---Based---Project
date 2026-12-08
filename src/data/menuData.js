@@ -2046,13 +2046,13 @@ export const FULL_200_MENU_ITEMS = [
   },
   {
     "id": 195,
-    "name": "Tandoori Stuffed Mushroom Duplex",
+    "name": "Tandoori Aloo Dum Nazakat",
     "category": "Starters",
-    "price": 230,
+    "price": 170,
     "servingQty": "6 Pcs",
     "dietary": "Veg",
-    "rating": 4.8,
-    "image": "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80"
+    "rating": 4.6,
+    "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 196,
@@ -2072,7 +2072,7 @@ export const FULL_200_MENU_ITEMS = [
     "servingQty": "4 Skewers",
     "dietary": "Non-Veg",
     "rating": 4.9,
-    "image": "https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?w=600&auto=format&fit=crop&q=80"
+    "image": "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&auto=format&fit=crop&q=80"
   },
   {
     "id": 198,
@@ -2083,16 +2083,6 @@ export const FULL_200_MENU_ITEMS = [
     "dietary": "Veg",
     "rating": 4.7,
     "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&auto=format&fit=crop&q=80"
-  },
-  {
-    "id": 199,
-    "name": "Tandoori Aloo Dum Nazakat",
-    "category": "Starters",
-    "price": 170,
-    "servingQty": "6 Pcs",
-    "dietary": "Veg",
-    "rating": 4.6,
-    "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop&q=80"
   }
 ];
 

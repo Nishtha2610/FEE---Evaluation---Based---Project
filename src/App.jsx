@@ -765,7 +765,7 @@ export default function App() {
                               onClick={() => {
                                 setSelectedCategory('Meal');
                               }}
-                              title="View Meals (49 Starters, 75 Main Course, 40 Desserts, 35 Beverages)"
+                              title="View Meals (48 Starters, 75 Main Course, 40 Desserts, 35 Beverages)"
                             >
                               🍽️ Meal
                             </button>
@@ -785,8 +785,8 @@ export default function App() {
                             <div className="meal-subcategories-bar">
                               <span className="subcat-label">Courses:</span>
                               {[
-                                { key: 'All', label: 'All Meals', count: 199 },
-                                { key: 'Starters', label: 'Starters', count: 49 },
+                                { key: 'All', label: 'All Meals', count: 198 },
+                                { key: 'Starters', label: 'Starters', count: 48 },
                                 { key: 'Main Course', label: 'Main Course', count: 75 },
                                 { key: 'Desserts', label: 'Desserts', count: 40 },
                                 { key: 'Beverages', label: 'Beverages', count: 35 }

@@ -10,16 +10,46 @@ import {
 import { toast } from 'react-toastify';
 import { downloadOrderInvoicePdf } from '../utils/invoicePdf';
 
-const CATEGORY_PREP_MINUTES = {
-  Beverages: 4,
-  Desserts: 6,
-  Starters: 10,
-  'Main Course': 15
+const CATEGORY_BASE_MINUTES = {
+  Beverages: 3,
+  Desserts: 5,
+  Starters: 8,
+  'Main Course': 12
 };
 
+/**
+ * Computes dynamic preparation seconds based on:
+ * 1. Specific dish complexity (keyword & deterministic dish hash)
+ * 2. Quantity ordered (additional portions add incremental prep time)
+ */
 function getDishPrepSeconds(item) {
-  const mins = Number(item?.prepMinutes) || CATEGORY_PREP_MINUTES[item?.category] || 10;
-  return mins * 60;
+  if (Number(item?.prepMinutes) > 0) {
+    const qty = Math.max(1, Number(item?.quantity || 1));
+    const base = Number(item.prepMinutes);
+    const totalMins = base + (qty - 1) * Math.max(1, Math.round(base * 0.3));
+    return totalMins * 60;
+  }
+
+  const name = String(item?.name || '').toLowerCase();
+  const catBase = CATEGORY_BASE_MINUTES[item?.category] || 8;
+
+  let complexityDelta = 0;
+  if (/biryani|nihari|dal makhani|bukhara|slow|roast|dum/.test(name)) complexityDelta += 5;
+  else if (/tandoori|tikka|kebab|naan|kulcha|lasagna|pizza/.test(name)) complexityDelta += 3;
+  else if (/fries|samosa|spring roll|chaat|bhaji|pakora|pasta/.test(name)) complexityDelta += 1;
+  else if (/chai|coffee|mojito|soda|water|lassi|shake/.test(name)) complexityDelta -= 1;
+
+  // Deterministic 0–2 min variation per dish ID/name so each dish is distinct
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  const dishOffset = hash % 3;
+
+  const singleUnitMins = Math.max(2, catBase + complexityDelta + dishOffset);
+  const qty = Math.max(1, Number(item?.quantity || 1));
+  const extraPerUnit = Math.max(1, Math.ceil(singleUnitMins * 0.25));
+  const totalMins = singleUnitMins + (qty - 1) * extraPerUnit;
+
+  return totalMins * 60;
 }
 
 function formatCountdown(secondsLeft) {
@@ -199,7 +229,12 @@ export default function KitchenView({
                       <div key={idx} className="ticket-item-block">
                         <div className="ticket-item-row">
                           <span className="item-qty">{item.quantity}x</span>
-                          <span className="item-name">{item.name}</span>
+                          <span className="item-name">
+                            {item.name}{' '}
+                            <small style={{ opacity: 0.7, fontWeight: 600 }}>
+                              (~{Math.round(totalPrepSec / 60)}m est.)
+                            </small>
+                          </span>
                           <span className={`dish-timer-badge ${remainingSec === 0 ? 'ready' : ''}`}>
                             {formatCountdown(remainingSec)}
                           </span>

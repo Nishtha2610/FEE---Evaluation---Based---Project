@@ -24,6 +24,7 @@ function MenuCard({
   const [isFlashing, setIsFlashing] = useState(false);
 
   useEffect(() => {
+    if (renderCountRef.current <= 1) return;
     setIsFlashing(true);
     const timer = setTimeout(() => setIsFlashing(false), 350);
     return () => clearTimeout(timer);

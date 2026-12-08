@@ -32,55 +32,54 @@ function computeCountdown(targetMs) {
   return { days, hours, minutes, seconds };
 }
 
-const SNOWFLAKES = Array.from({ length: 95 }, (_, idx) => {
-  // Extra density in center and right half (35% - 98%) while keeping full banner covered
-  const leftPos = idx < 45
-    ? `${(idx * 2.25) % 100}%`
-    : `${34 + ((idx * 3.7) % 64)}%`;
+const SNOWFLAKES = Array.from({ length: 48 }, (_, idx) => {
+  const leftPos = idx < 22
+    ? `${(idx * 4.5) % 100}%`
+    : `${34 + ((idx * 4.1) % 64)}%`;
   return {
     id: idx,
     left: leftPos,
-    delay: `${(idx * 0.19) % 6}s`,
-    duration: `${4.2 + (idx % 6) * 0.85}s`,
+    delay: `${(idx * 0.28) % 5.5}s`,
+    duration: `${4.8 + (idx % 5) * 0.9}s`,
     size: `${11 + (idx % 4) * 3}px`,
     glyph: idx % 3 === 0 ? '❄' : idx % 3 === 1 ? '❅' : '❆'
   };
 });
 
 const FAIRY_BULB_COLORS = ['bulb-gold', 'bulb-red', 'bulb-green', 'bulb-blue'];
-const FAIRY_BULBS = Array.from({ length: 30 }, (_, idx) => ({
-  id: idx,
-  colorClass: FAIRY_BULB_COLORS[idx % FAIRY_BULB_COLORS.length],
-  delay: `${(idx % 4) * 0.32}s`
-}));
-
-const FAIRY_SIDE_BULBS = Array.from({ length: 10 }, (_, idx) => ({
+const FAIRY_BULBS = Array.from({ length: 22 }, (_, idx) => ({
   id: idx,
   colorClass: FAIRY_BULB_COLORS[idx % FAIRY_BULB_COLORS.length],
   delay: `${(idx % 4) * 0.35}s`
 }));
 
-// Continuous stream of falling gifts every 0.3s along Santa's upward diagonal ride (bottom-left -> top-right)
-const FALLING_GIFTS_UP = Array.from({ length: 24 }, (_, idx) => {
-  const progress = idx / 23;
+const FAIRY_SIDE_BULBS = Array.from({ length: 6 }, (_, idx) => ({
+  id: idx,
+  colorClass: FAIRY_BULB_COLORS[idx % FAIRY_BULB_COLORS.length],
+  delay: `${(idx % 4) * 0.35}s`
+}));
+
+// Smooth stream of falling gifts along Santa's upward diagonal ride (bottom-left -> top-right)
+const FALLING_GIFTS_UP = Array.from({ length: 14 }, (_, idx) => {
+  const progress = idx / 13;
   const jitter = ((idx % 5) - 2) * 1.8;
   return {
     id: `up-${idx}`,
     left: `${Math.min(92, Math.max(4, 6 + progress * 84 + jitter))}%`,
     bottom: `${Math.min(82, Math.max(14, 15 + progress * 64))}%`,
-    delay: `${(0.25 + idx * 0.3).toFixed(2)}s`
+    delay: `${(0.3 + idx * 0.5).toFixed(2)}s`
   };
 });
 
-// Continuous stream of falling gifts every 0.3s along Santa's downward diagonal ride (top-left -> bottom-right)
-const FALLING_GIFTS_DOWN = Array.from({ length: 24 }, (_, idx) => {
-  const progress = idx / 23;
+// Smooth stream of falling gifts along Santa's downward diagonal ride (top-left -> bottom-right)
+const FALLING_GIFTS_DOWN = Array.from({ length: 14 }, (_, idx) => {
+  const progress = idx / 13;
   const jitter = ((idx % 5) - 2) * 1.8;
   return {
     id: `down-${idx}`,
     left: `${Math.min(92, Math.max(4, 6 + progress * 84 + jitter))}%`,
     bottom: `${Math.min(82, Math.max(16, 78 - progress * 60))}%`,
-    delay: `${(0.25 + idx * 0.3).toFixed(2)}s`
+    delay: `${(0.3 + idx * 0.5).toFixed(2)}s`
   };
 });
 
