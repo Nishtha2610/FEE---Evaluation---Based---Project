@@ -365,7 +365,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
           ))}
         </div>
 
-        {/* Santa & Reindeer Diagonal Ride + 3 Falling Gifts + 5s Glittery Happy New Year Loop */}
+        {/* Santa & Reindeer Diagonal Ride + 8 Falling Gifts + 5s Glittery Happy New Year Loop */}
         <div className="santa-stage-overlay" aria-hidden="true">
           {festivePhase === 'santa' ? (
             <div key={santaCycleKey} className="santa-chariot-track">
@@ -375,6 +375,11 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
               <span className="falling-gift gift-drop-1">🎁</span>
               <span className="falling-gift gift-drop-2">🎁</span>
               <span className="falling-gift gift-drop-3">🎁</span>
+              <span className="falling-gift gift-drop-4">🎁</span>
+              <span className="falling-gift gift-drop-5">🎁</span>
+              <span className="falling-gift gift-drop-6">🎁</span>
+              <span className="falling-gift gift-drop-7">🎁</span>
+              <span className="falling-gift gift-drop-8">🎁</span>
             </div>
           ) : (
             <div className="glitter-newyear-overlay">
@@ -450,6 +455,32 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
               <div className="burst-title">SANTA&apos;S PICK</div>
               <div className="burst-subtitle">Up to 30% OFF &amp; Free Treats</div>
               <div className="burst-price">Tap 🎁 Gift!</div>
+            </div>
+
+            <div className="festive-right-coupons-stack">
+              <div
+                className="festive-mini-coupon-card"
+                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                role="button"
+                tabIndex={0}
+                title="View & copy coupon code"
+              >
+                <span className="mini-coupon-tag">🎄 ANY ORDER SPECIAL</span>
+                <h4>5% OFF Instant • Code: SANTA5</h4>
+                <p>No minimum spend! Redeemable on any dine-in order.</p>
+              </div>
+
+              <div
+                className="festive-mini-coupon-card"
+                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                role="button"
+                tabIndex={0}
+                title="View & copy coupon code"
+              >
+                <span className="mini-coupon-tag">🍨 ROYAL FEAST BONUS</span>
+                <h4>Free Dessert &amp; Free Drinks!</h4>
+                <p>Free Dessert on ₹1,000+ &amp; Free Drinks on ₹4,500+ (T&amp;C).</p>
+              </div>
             </div>
           </div>
         </div>
