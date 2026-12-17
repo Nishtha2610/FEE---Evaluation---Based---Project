@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FaCrown,
   FaUserPlus,
   FaSignInAlt,
   FaTimes,
@@ -10,35 +9,30 @@ import {
   FaInfoCircle,
   FaShieldAlt,
   FaSms,
-  FaSyncAlt,
-  FaCheckCircle,
-  FaCopy
+  FaCheckCircle
 } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { TABLES_CONFIG } from '../App';
 import { COUNTRY_CODES, validatePhoneByCountry, generateOtpCode } from '../utils/phoneUtils';
 import {
   buildAccountSyncKey,
-  fetchAccountSyncSnapshot,
-  buildCrossDeviceSyncUrl
+  fetchAccountSyncSnapshot
 } from '../utils/cloudSync';
 
 /**
  * GuestAuthModal Component
  * Features:
  * - TRAI-compliant Indian mobile validation (+91, 10 digits starting 6-9) & Country Code selector
- * - Real-time OTP generation, verification & 30s resend timer
+ * - Real-time 4-digit OTP generation, verification & 30s resend timer
  * - Duplicate Account Detection & Quick Log In switch
- * - Account-keyed Cloud/Cross-Device Sync & Shareable Sync Link
+ * - Cleanly wiped input fields on open/sign-out while keeping Saved Profiles dropdown
  */
 export default function GuestAuthModal({
   isOpen,
   onClose,
   activeGuest,
   onLoginSuccess,
-  onLogout,
-  favorites = [],
-  orderHistory = []
+  onLogout
 }) {
   const [authMode, setAuthMode] = useState('signup'); // 'signup' | 'login'
 
@@ -49,13 +43,13 @@ export default function GuestAuthModal({
   const [preferredTable, setPreferredTable] = useState(1);
   const [dietary, setDietary] = useState('All');
 
-  // Login form fields
+  // Login form fields (always kept empty unless user picks a saved profile or types)
   const [loginCountryCode, setLoginCountryCode] = useState('+91');
   const [loginPhone, setLoginPhone] = useState('');
   const [loginName, setLoginName] = useState('');
   const [selectedRegisteredId, setSelectedRegisteredId] = useState('');
 
-  // OTP state
+  // OTP state (4-digit)
   const [otpSent, setOtpSent] = useState(false);
   const [generatedOtp, setGeneratedOtp] = useState('');
   const [enteredOtp, setEnteredOtp] = useState('');
@@ -66,7 +60,6 @@ export default function GuestAuthModal({
   const [alreadyRegisteredMsg, setAlreadyRegisteredMsg] = useState('');
   const [registeredGuests, setRegisteredGuests] = useState([]);
 
-  // Reset OTP state when switching mode or closing
   const resetOtpState = () => {
     setOtpSent(false);
     setGeneratedOtp('');
@@ -74,18 +67,30 @@ export default function GuestAuthModal({
     setResendTimer(0);
   };
 
-  // Load registered guests list from localStorage
+  const wipeAllInputs = () => {
+    setName('');
+    setCountryCode('+91');
+    setPhone('');
+    setPreferredTable(1);
+    setDietary('All');
+    setLoginCountryCode('+91');
+    setLoginPhone('');
+    setLoginName('');
+    setSelectedRegisteredId('');
+    setError('');
+    setAlreadyRegisteredMsg('');
+    resetOtpState();
+  };
+
+  // Wipe input boxes & reload saved profiles whenever modal opens or user signs out
   useEffect(() => {
     if (isOpen) {
+      wipeAllInputs();
       try {
         const stored = localStorage.getItem('qk_registered_guests');
         if (stored) {
           const parsed = JSON.parse(stored);
-          const safeList = Array.isArray(parsed) ? parsed : [];
-          setRegisteredGuests(safeList);
-          if (safeList.length > 0 && !selectedRegisteredId) {
-            setSelectedRegisteredId(safeList[0].fullPhone || safeList[0].phone);
-          }
+          setRegisteredGuests(Array.isArray(parsed) ? parsed : []);
         } else {
           setRegisteredGuests([]);
         }
@@ -93,11 +98,8 @@ export default function GuestAuthModal({
         console.error('Failed to parse qk_registered_guests', err);
         setRegisteredGuests([]);
       }
-      setError('');
-      setAlreadyRegisteredMsg('');
-      resetOtpState();
     }
-  }, [isOpen]);
+  }, [isOpen, activeGuest]);
 
   // Resend OTP countdown timer
   useEffect(() => {
@@ -108,12 +110,13 @@ export default function GuestAuthModal({
 
   if (!isOpen) return null;
 
-  const activeCountryMeta = COUNTRY_CODES.find(c => c.code === (authMode === 'signup' ? countryCode : loginCountryCode)) || COUNTRY_CODES[0];
+  const activeCountryMeta =
+    COUNTRY_CODES.find(c => c.code === (authMode === 'signup' ? countryCode : loginCountryCode)) ||
+    COUNTRY_CODES[0];
 
-  // Live TRAI check for Sign Up input
   const signupPhoneCheck = validatePhoneByCountry(countryCode, phone);
 
-  // Send OTP handler
+  // Send 4-digit OTP handler
   const handleSendOtp = (e) => {
     e.preventDefault();
     setError('');
@@ -139,8 +142,8 @@ export default function GuestAuthModal({
       if (existing) {
         setAuthMode('login');
         setLoginCountryCode(existing.countryCode || '+91');
-        setLoginPhone(existing.phone);
-        setLoginName(existing.name);
+        setLoginPhone('');
+        setLoginName('');
         setSelectedRegisteredId(existing.phone);
         resetOtpState();
         setAlreadyRegisteredMsg(
@@ -177,7 +180,7 @@ export default function GuestAuthModal({
     });
   };
 
-  // Verify OTP & Sign Up
+  // Verify 4-digit OTP & Sign Up
   const handleSignUpSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -188,7 +191,7 @@ export default function GuestAuthModal({
     }
 
     if (enteredOtp.trim() !== generatedOtp) {
-      setError('Invalid OTP entered. Please check the 6-digit OTP shown above.');
+      setError('Invalid OTP entered. Please check the 4-digit OTP shown above.');
       return;
     }
 
@@ -219,11 +222,12 @@ export default function GuestAuthModal({
     localStorage.setItem('qk_registered_guests', JSON.stringify(updatedList));
     setRegisteredGuests(updatedList);
 
+    wipeAllInputs();
     onLoginSuccess(guestData, existingCloud);
     onClose();
   };
 
-  // Verify OTP & Quick Log In (with Online/Cloud Sync fetch!)
+  // Verify 4-digit OTP & Quick Log In
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -234,7 +238,7 @@ export default function GuestAuthModal({
     }
 
     if (enteredOtp.trim() !== generatedOtp) {
-      setError('Invalid OTP entered. Please enter the exact 6-digit OTP.');
+      setError('Invalid OTP entered. Please enter the exact 4-digit OTP.');
       return;
     }
 
@@ -256,7 +260,6 @@ export default function GuestAuthModal({
       matchedGuest = cloudSnapshot.guest;
     }
 
-    // Allow cross-device login if user entered Name + valid TRAI Phone + OTP
     if (!matchedGuest) {
       if (loginName.trim().length >= 2) {
         matchedGuest = {
@@ -282,6 +285,7 @@ export default function GuestAuthModal({
       matchedGuest = { ...matchedGuest, name: loginName.trim(), syncKey };
     }
 
+    wipeAllInputs();
     onLoginSuccess(matchedGuest, cloudSnapshot);
     onClose();
   };
@@ -291,6 +295,7 @@ export default function GuestAuthModal({
     setRegisteredGuests([]);
     setSelectedRegisteredId('');
     setLoginPhone('');
+    setLoginName('');
     setAlreadyRegisteredMsg('');
     toast.info('Saved guest profiles cleared from browser storage.', {
       icon: '🧹',
@@ -298,18 +303,9 @@ export default function GuestAuthModal({
     });
   };
 
-  const handleCopySyncLink = async () => {
-    if (!activeGuest) return;
-    const url = buildCrossDeviceSyncUrl(activeGuest, favorites, orderHistory);
-    try {
-      await navigator.clipboard.writeText(url);
-      toast.success('Cross-Device Sync Link copied! Open it on your phone to sync your session & orders.', {
-        icon: '🔗',
-        autoClose: 3500
-      });
-    } catch {
-      toast.info(`Sync URL ready: ${url.slice(0, 60)}...`, { autoClose: 4000 });
-    }
+  const handleSignOutClick = () => {
+    wipeAllInputs();
+    onLogout();
   };
 
   return (
@@ -329,11 +325,11 @@ export default function GuestAuthModal({
           <div className="crown-avatar">
             <img src="/images/queens_logo.jpg" alt="Queen's Kitchen" className="auth-modal-logo-img" />
           </div>
-          <h2>Queen's Kitchen Guest Access</h2>
+          <h2>Queen&apos;s Kitchen Guest Access</h2>
           <p className="auth-subtitle">
             {activeGuest
               ? `Active: ${activeGuest.name} (${activeGuest.fullPhone || activeGuest.phone}) • Table #${activeGuest.tableId}`
-              : 'TRAI-verified mobile + OTP onboarding with cross-device order sync'}
+              : 'TRAI-verified mobile + 4-digit OTP onboarding with automatic account sync'}
           </p>
         </div>
 
@@ -397,7 +393,7 @@ export default function GuestAuthModal({
           <div className="otp-live-banner">
             <FaSms size={18} />
             <div>
-              <strong>Simulated SMS Gateway:</strong> Your 6-digit OTP is{' '}
+              <strong>Simulated SMS Gateway:</strong> Your 4-digit OTP is{' '}
               <span className="otp-code-pill">{generatedOtp}</span>
             </div>
           </div>
@@ -486,7 +482,7 @@ export default function GuestAuthModal({
             {otpSent && (
               <div className="form-group otp-entry-group">
                 <div className="label-with-action">
-                  <label><FaShieldAlt size={12} /> Enter 6-Digit OTP *</label>
+                  <label><FaShieldAlt size={12} /> Enter 4-Digit OTP *</label>
                   <button
                     type="button"
                     className="resend-otp-btn"
@@ -499,10 +495,10 @@ export default function GuestAuthModal({
                 <input
                   type="text"
                   inputMode="numeric"
-                  maxLength={6}
+                  maxLength={4}
                   value={enteredOtp}
                   onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder="Enter 4-digit OTP"
                   className="otp-input-box"
                   required
                 />
@@ -515,7 +511,7 @@ export default function GuestAuthModal({
               </button>
             ) : (
               <button type="submit" className="auth-submit-btn primary">
-                <FaUserCheck /> Verify OTP & Enter Dining Area
+                <FaUserCheck /> Verify OTP &amp; Enter Dining Area
               </button>
             )}
           </form>
@@ -542,12 +538,11 @@ export default function GuestAuthModal({
                     const found = registeredGuests.find(g => g.phone === val);
                     if (found) {
                       setLoginCountryCode(found.countryCode || '+91');
-                      setLoginPhone(found.phone);
-                      setLoginName(found.name);
                     }
                     resetOtpState();
                   }}
                 >
+                  <option value="">-- Select a saved profile --</option>
                   {registeredGuests.map(g => (
                     <option key={g.phone} value={g.phone}>
                       {g.name} — Table #{g.tableId} ({g.countryCode || '+91'} {g.phone})
@@ -558,12 +553,12 @@ export default function GuestAuthModal({
             )}
 
             <div className="form-group">
-              <label>Guest Name (for Cross-Device Sync)</label>
+              <label>Guest Name</label>
               <input
                 type="text"
                 value={loginName}
                 onChange={(e) => setLoginName(e.target.value)}
-                placeholder="Enter name used on your other device"
+                placeholder="Enter guest name"
               />
             </div>
 
@@ -601,7 +596,7 @@ export default function GuestAuthModal({
             {otpSent && (
               <div className="form-group otp-entry-group">
                 <div className="label-with-action">
-                  <label><FaShieldAlt size={12} /> Enter 6-Digit OTP *</label>
+                  <label><FaShieldAlt size={12} /> Enter 4-Digit OTP *</label>
                   <button
                     type="button"
                     className="resend-otp-btn"
@@ -614,10 +609,10 @@ export default function GuestAuthModal({
                 <input
                   type="text"
                   inputMode="numeric"
-                  maxLength={6}
+                  maxLength={4}
                   value={enteredOtp}
                   onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Enter 6-digit OTP"
+                  placeholder="Enter 4-digit OTP"
                   className="otp-input-box"
                   required
                 />
@@ -626,11 +621,11 @@ export default function GuestAuthModal({
 
             {!otpSent ? (
               <button type="button" className="auth-submit-btn gold" onClick={handleSendOtp}>
-                <FaSms /> Send OTP to Log In & Sync
+                <FaSms /> Send OTP to Log In &amp; Sync
               </button>
             ) : (
               <button type="submit" className="auth-submit-btn gold">
-                <FaCheckCircle /> Verify OTP & Sync Table
+                <FaCheckCircle /> Verify OTP &amp; Sync Table
               </button>
             )}
           </form>
@@ -639,19 +634,14 @@ export default function GuestAuthModal({
         {/* Modal Footer Controls */}
         <div className="auth-modal-bottom-actions">
           {activeGuest && (
-            <>
-              <div className="modal-footer-active">
-                <span>
-                  Signed in as <strong>{activeGuest.name}</strong> (Table #{activeGuest.tableId})
-                </span>
-                <button type="button" className="logout-link-btn" onClick={onLogout}>
-                  Sign Out
-                </button>
-              </div>
-              <button type="button" className="sync-device-btn" onClick={handleCopySyncLink}>
-                <FaSyncAlt size={13} /> <FaCopy size={12} /> Copy Cross-Device Sync Link (Laptop ➔ Phone)
+            <div className="modal-footer-active">
+              <span>
+                Signed in as <strong>{activeGuest.name}</strong> (Table #{activeGuest.tableId})
+              </span>
+              <button type="button" className="logout-link-btn" onClick={handleSignOutClick}>
+                Sign Out
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>

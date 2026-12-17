@@ -70,8 +70,8 @@ export function validatePhoneByCountry(countryCode, rawNumber) {
 }
 
 /**
- * Generates a 6-digit numeric OTP for guest verification.
+ * Generates a 4-digit numeric OTP for guest verification.
  */
 export function generateOtpCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(Math.floor(1000 + Math.random() * 9000));
 }

@@ -282,7 +282,12 @@ export default function App() {
       guest: activeGuest,
       favorites: safeFavorites,
       orderHistory,
-      tableCarts
+      kitchenTickets,
+      deliveredTickets,
+      tableCarts,
+      tableServedItems,
+      tableBilledHistory,
+      tableStatuses
     });
     broadcastSyncEvent('ACCOUNT_STATE_SYNC', {
       syncKey,
@@ -534,31 +539,41 @@ export default function App() {
     });
   };
 
-  // Guest Login / Registration Success Callback (with Cloud Snapshot Merge)
+  // Guest Login / Registration Success Callback (Strictly scoped per signed-in user)
   const handleLoginSuccess = (guest, cloudSnapshot = null) => {
     setActiveGuest(guest);
-    if (cloudSnapshot) {
-      if (Array.isArray(cloudSnapshot.favorites) && cloudSnapshot.favorites.length > 0) {
-        setFavorites(prev => Array.from(new Set([...prev, ...cloudSnapshot.favorites])));
-      }
-      if (Array.isArray(cloudSnapshot.orderHistory) && cloudSnapshot.orderHistory.length > 0) {
-        setOrderHistory(prev => {
-          const existingIds = new Set(prev.map(o => o.orderId));
-          const merged = [...prev, ...cloudSnapshot.orderHistory.filter(o => !existingIds.has(o.orderId))];
-          return merged;
-        });
-      }
+
+    // Load ONLY this user's saved data (empty if brand-new user)
+    setFavorites(Array.isArray(cloudSnapshot?.favorites) ? cloudSnapshot.favorites : []);
+    setOrderHistory(Array.isArray(cloudSnapshot?.orderHistory) ? cloudSnapshot.orderHistory : []);
+    setKitchenTickets(Array.isArray(cloudSnapshot?.kitchenTickets) ? cloudSnapshot.kitchenTickets : []);
+    setDeliveredTickets(Array.isArray(cloudSnapshot?.deliveredTickets) ? cloudSnapshot.deliveredTickets : []);
+    setTableCarts(
+      cloudSnapshot?.tableCarts && typeof cloudSnapshot.tableCarts === 'object'
+        ? cloudSnapshot.tableCarts
+        : { [guest.tableId || 1]: [] }
+    );
+    setTableServedItems(
+      cloudSnapshot?.tableServedItems && typeof cloudSnapshot.tableServedItems === 'object'
+        ? cloudSnapshot.tableServedItems
+        : {}
+    );
+    setTableBilledHistory(
+      cloudSnapshot?.tableBilledHistory && typeof cloudSnapshot.tableBilledHistory === 'object'
+        ? cloudSnapshot.tableBilledHistory
+        : {}
+    );
+
+    if (cloudSnapshot?.tableStatuses && typeof cloudSnapshot.tableStatuses === 'object') {
+      setTableStatuses(cloudSnapshot.tableStatuses);
+    } else if (guest.tableId) {
+      setTableStatuses({ [guest.tableId]: 'Ordering' });
+    } else {
+      setTableStatuses({});
     }
+
     if (guest.tableId) {
       setSelectedTable(guest.tableId);
-      // Synchronize table occupancy immediately
-      setTableStatuses(prev => {
-        const current = prev[guest.tableId];
-        if (!current || current === 'Available') {
-          return { ...prev, [guest.tableId]: 'Ordering' };
-        }
-        return prev;
-      });
     }
 
     // Clickable welcome toast notification
@@ -571,9 +586,18 @@ export default function App() {
     });
   };
 
-  // Guest Logout Callback
+  // Guest Logout Callback (Wipes active working view so next user starts clean)
   const handleLogout = () => {
     setActiveGuest(null);
+    setFavorites([]);
+    setOrderHistory([]);
+    setKitchenTickets([]);
+    setDeliveredTickets([]);
+    setTableCarts({ 1: [] });
+    setTableServedItems({});
+    setTableBilledHistory({});
+    setTableStatuses({});
+    setSelectedTable(1);
     setIsAuthModalOpen(false);
     navigate('/');
     toast.info('You have signed out. Protected dining area is now locked.', {
@@ -581,6 +605,19 @@ export default function App() {
       position: 'top-right',
       autoClose: 2500
     });
+  };
+
+  // Gated Coupons & Gifts opener
+  const handleOpenCouponsOrGate = () => {
+    if (!activeGuest) {
+      toast.info("Please sign in to enjoy Santa's gift & festive benefits!", {
+        icon: '🎁',
+        autoClose: 3500
+      });
+      setIsAuthModalOpen(true);
+      return;
+    }
+    setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null });
   };
 
   // Clear All Records (Practice Reset Handler)
@@ -661,7 +698,7 @@ export default function App() {
         setTableFilterCategory={setTableFilterCategory}
         activeGuest={activeGuest}
         onOpenAuthModal={() => setIsAuthModalOpen(true)}
-        onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
+        onOpenCouponsModal={handleOpenCouponsOrGate}
       />
 
       {/* Santa Gift & Coupons Modal */}
@@ -699,7 +736,7 @@ export default function App() {
                   setMealSubCategory(sub || 'All');
                 }}
                 onOpenGiftModal={(gift) => setSantaModalState({ isOpen: true, mode: 'gift', giftData: gift })}
-                onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
+                onOpenCouponsModal={handleOpenCouponsOrGate}
               />
             } 
           />
@@ -876,7 +913,7 @@ export default function App() {
                       setTableStatus={handleSetTableStatus}
                       onSendToKitchen={handleSendToKitchen}
                       onCompletePayment={handleCompletePayment}
-                      onOpenCouponsModal={() => setSantaModalState({ isOpen: true, mode: 'wallet', giftData: null })}
+                      onOpenCouponsModal={handleOpenCouponsOrGate}
                       activeGuest={activeGuest}
                     />
                   </div>

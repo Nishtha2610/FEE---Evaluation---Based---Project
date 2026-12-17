@@ -18,6 +18,7 @@ import {
 } from 'react-icons/fa';
 import { triggerConfettiBurst } from '../utils/confetti';
 import { claimSantaGiftForUser } from '../utils/giftsAndCoupons';
+import { toast } from 'react-toastify';
 import SantaSleighSvg from './SantaSleighSvg';
 import './HomePage.css';
 
@@ -141,11 +142,31 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
   }, [festivePhase]);
 
   const handleGiftIconClick = () => {
+    if (!activeGuest) {
+      toast.info("Please sign in to enjoy Santa's gift & festive benefits!", {
+        icon: '🎁',
+        autoClose: 3500
+      });
+      if (onOpenAuthModal) onOpenAuthModal();
+      return;
+    }
     triggerConfettiBurst();
     const { gift } = claimSantaGiftForUser(activeGuest);
     if (onOpenGiftModal) {
       onOpenGiftModal(gift);
     }
+  };
+
+  const handleOpenCouponsClick = () => {
+    if (!activeGuest) {
+      toast.info("Please sign in to enjoy Santa's gift & festive benefits!", {
+        icon: '🎁',
+        autoClose: 3500
+      });
+      if (onOpenAuthModal) onOpenAuthModal();
+      return;
+    }
+    if (onOpenCouponsModal) onOpenCouponsModal();
   };
 
   const handleStartOrder = (category = 'All') => {
@@ -516,7 +537,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
               <button
                 type="button"
                 className="bk-secondary-btn coupons-wallet-btn"
-                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                onClick={handleOpenCouponsClick}
               >
                 <FaTicketAlt /> Coupons &amp; Gifts
               </button>
@@ -539,7 +560,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
 
               <div
                 className="festive-coupon-sticker sticker-tilt-left"
-                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                onClick={handleOpenCouponsClick}
                 role="button"
                 tabIndex={0}
                 title="View & copy coupon code SANTA5"
@@ -551,7 +572,7 @@ export default function HomePage({ onOpenAuthModal, activeGuest, onSelectCategor
 
               <div
                 className="festive-coupon-sticker sticker-tilt-right-soft"
-                onClick={() => onOpenCouponsModal && onOpenCouponsModal()}
+                onClick={handleOpenCouponsClick}
                 role="button"
                 tabIndex={0}
                 title="View Free Dessert & Free Drinks offers"
