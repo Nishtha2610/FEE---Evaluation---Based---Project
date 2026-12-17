@@ -329,7 +329,7 @@ export default function GuestAuthModal({
           <p className="auth-subtitle">
             {activeGuest
               ? `Active: ${activeGuest.name} (${activeGuest.fullPhone || activeGuest.phone}) • Table #${activeGuest.tableId}`
-              : 'TRAI-verified mobile + 4-digit OTP onboarding with automatic account sync'}
+              : 'Please register or log in to access the dining area & manage table orders'}
           </p>
         </div>
 
@@ -413,10 +413,10 @@ export default function GuestAuthModal({
 
             <div className="form-group">
               <div className="label-with-action">
-                <label>Mobile Number ({activeCountryMeta.standard}) *</label>
+                <label>Mobile Number *</label>
                 {phone.length > 0 && (
                   <span className={`trai-badge ${signupPhoneCheck.valid ? 'valid' : 'invalid'}`}>
-                    {signupPhoneCheck.valid ? '✓ TRAI Valid' : 'Invalid format'}
+                    {signupPhoneCheck.valid ? '✓ Valid' : 'Invalid format'}
                   </span>
                 )}
               </div>
