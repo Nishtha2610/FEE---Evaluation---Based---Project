@@ -14,17 +14,27 @@ export function MenuProvider({ children }) {
   const [itemCount, setItemCount] = useState(198); // 198 items default (6 top + 192 bottom = exact 4-col rows)
   const [renderMode, setRenderMode] = useState('naive'); // 'naive' vs 'optimized'
 
-  // Preload unique menu images gently after initial paint to avoid main-thread/network lag
+  // Preload logo + top visible dish images immediately, then remaining images gently
   useEffect(() => {
+    const logoImg = new Image();
+    logoImg.src = '/images/queens_logo.jpg';
+
+    const uniqueUrls = Array.from(new Set(FULL_200_MENU_ITEMS.map((i) => i.image).filter(Boolean)));
+    // Load first 14 visible dish images right away so signing in shows dishes instantly
+    uniqueUrls.slice(0, 14).forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
+    // Stagger remaining images gently in background
     const timer = setTimeout(() => {
-      const uniqueUrls = Array.from(new Set(FULL_200_MENU_ITEMS.map((i) => i.image).filter(Boolean)));
-      uniqueUrls.forEach((src, i) => {
+      uniqueUrls.slice(14).forEach((src, i) => {
         setTimeout(() => {
           const img = new Image();
           img.src = src;
-        }, i * 35);
+        }, i * 25);
       });
-    }, 1000);
+    }, 350);
     return () => clearTimeout(timer);
   }, []);
 

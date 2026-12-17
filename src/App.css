@@ -4794,3 +4794,23 @@ a.tab-btn:hover {
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Guest Pill Spacing & Contrast Fix (Same Pill Shape & Size) */
+.guest-pill-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px !important;
+  line-height: 1.2 !important;
+}
+
+.guest-pill-sub {
+  color: #fde68a !important;
+  opacity: 0.95 !important;
+  font-weight: 600 !important;
+}
+
+[data-theme="light"] .guest-pill-sub {
+  color: #78350f !important;
+  opacity: 0.95 !important;
+}
